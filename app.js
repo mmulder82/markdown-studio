@@ -297,10 +297,10 @@ function formatSize(bytes) {
     return `${bytes.toLocaleString(I18n.locale, { maximumFractionDigits: i ? 1 : 0 })} ${units[i]}`;
 }
 
-// Word-document (.docx) omzetten naar Markdown en openen in de editor
+// Word-document (.docx) omzetten naar Markdown en openen in de editor. Geeft true terug als het lukte.
 let isImporting = false;
 async function importWordFile(file) {
-    if (isImporting) return;
+    if (isImporting) return false;
     isImporting = true;
     showToast(t('word.converting', { name: file.name }), { duration: 0 });
     try {
@@ -322,10 +322,45 @@ async function importWordFile(file) {
         } else {
             showToast(t('word.converted', { chars }), { duration: 5000 });
         }
+        return true;
     } catch (err) {
         console.error(err);
         const key = `word.error.${err.code || 'generic'}`;
         showToast(t(key) === key ? t('word.error.generic') : t(key), { error: true, duration: 7000 });
+        return false;
+    } finally {
+        isImporting = false;
+    }
+}
+
+// PDF omzetten naar Markdown en openen in de editor. Geeft true terug als het lukte.
+async function importPdfFile(file) {
+    if (isImporting) return false;
+    isImporting = true;
+    showToast(t('word.converting', { name: file.name }), { duration: 0 });
+    try {
+        const { markdown, pageCount, emptyPages, tagged } = await PdfImport.convertPdf(file, {
+            labels: { image: t('word.imageLabel') },
+            onProgress: (page, pages) => {
+                if (pages > 1) showToast(t('pdf.progress', { name: file.name, page, pages }), { duration: 0 });
+            },
+        });
+        const mdName = file.name.replace(/\.pdf$/i, '') + '.md';
+
+        currentFileHandle = null; // opslaan = downloaden als nieuw .md-bestand
+        showEditor(markdown, mdName);
+        addToRecentFiles(file.name, mdName);
+
+        const chars = markdown.length.toLocaleString(I18n.locale);
+        let message = t(tagged ? 'pdf.convertedTagged' : 'pdf.converted', { chars, pages: pageCount });
+        if (emptyPages) message += ' ' + t('pdf.emptyPages', { n: emptyPages });
+        showToast(message, { duration: 7000 });
+        return true;
+    } catch (err) {
+        console.error(err);
+        const key = `pdf.error.${err.code || 'generic'}`;
+        showToast(t(key) === key ? t('pdf.error.generic') : t(key), { error: true, duration: 8000 });
+        return false;
     } finally {
         isImporting = false;
     }
@@ -335,13 +370,22 @@ function isWordFile(file) {
     return /\.docx?$/i.test(file.name);
 }
 
+function isPdfFile(file) {
+    return /\.pdf$/i.test(file.name) || file.type === 'application/pdf';
+}
+
+// Word of PDF: de juiste omzetting kiezen
+function importDocument(file) {
+    return isPdfFile(file) ? importPdfFile(file) : importWordFile(file);
+}
+
 function isMarkdownFile(file) {
     return /\.(md|markdown)$/i.test(file.name);
 }
 
 function handleFile(file) {
-    if (isWordFile(file)) {
-        importWordFile(file);
+    if (isWordFile(file) || isPdfFile(file)) {
+        importDocument(file);
         return;
     }
     if (!isMarkdownFile(file)) {
@@ -479,7 +523,7 @@ importWordBtn.addEventListener('click', () => {
 wordInput.addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (file) {
-        importWordFile(file);
+        importDocument(file);
     }
     wordInput.value = ''; // zelfde bestand later opnieuw kunnen kiezen
 });
@@ -598,14 +642,14 @@ document.addEventListener('dragover', (e) => {
 document.addEventListener('drop', (e) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
-    if (file && (isMarkdownFile(file) || isWordFile(file))) {
+    if (file && (isMarkdownFile(file) || isWordFile(file) || isPdfFile(file))) {
         handleFile(file);
     }
 });
 
 /* ---- Koppeling met de Informatiemanagement-tool ----
    De tracker opent deze pagina als <adres>/markdown-studio/#koppeling in een nieuw tabblad en stuurt
-   het Word-bestand mee. Met Terugzetten gaat de Markdown als nieuwe bijlage terug. Berichten gaan
+   het Word-document of de PDF mee. Met Terugzetten gaat de Markdown als nieuwe bijlage terug. Berichten gaan
    alleen tussen vensters op precies hetzelfde websiteadres (zelfde origin); al het andere wordt
    genegeerd. Het bestand verlaat de browser niet. */
 const returnBackBtn = document.getElementById('return-back');
@@ -653,8 +697,8 @@ function setReturnLabel() {
 }
 
 async function handleLinkedFile(file) {
-    if (isWordFile(file)) {
-        await importWordFile(file);
+    if (isWordFile(file) || isPdfFile(file)) {
+        if (!(await importDocument(file))) return; // omzetten mislukt: niets om terug te zetten
     } else if (isMarkdownFile(file)) {
         // Bestaand .md uit de tracker: direct in de editor, zodat Opslaan en terug het zelfde bestand bijwerkt
         showEditor(await file.text(), file.name);

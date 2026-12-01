@@ -2,11 +2,11 @@
 
 **Nederlands** · [English](README.en.md)
 
-Lees en schrijf Markdown met live preview, en zet Word-documenten om naar Markdown, zodat AI ze snel kan lezen en interpreteren. Alles draait in je eigen browser: er wordt niets geüpload.
+Lees en schrijf Markdown met live preview, en zet Word-documenten en PDF's om naar Markdown, zodat AI ze snel kan lezen en interpreteren. Alles draait in je eigen browser: er wordt niets geüpload.
 
 ## Functies
 
-- 📄 **Word importeren**: zet `.docx`-documenten om naar nette Markdown
+- 📄 **Word of PDF importeren**: zet `.docx`-documenten en PDF's om naar nette Markdown
 - 🖼️ **Afbeeldingen meenemen** (optioneel): bewaar de afbeeldingen uit Word in het `.md`-bestand
 - 📋 **Kopiëren voor AI**: kopieer de Markdown met één klik om in een AI-chat te plakken
 - ✍️ **Live editor**: schrijf Markdown en zie direct het resultaat
@@ -20,7 +20,7 @@ Lees en schrijf Markdown met live preview, en zet Word-documenten om naar Markdo
 
 ### Word-document omzetten naar Markdown
 
-1. Klik op **Word importeren** of sleep een `.docx`-bestand in het venster.
+1. Klik op **Word of PDF importeren** of sleep een `.docx`-bestand in het venster.
 2. Het document wordt omgezet en opent in de editor (`rapport.docx` → `rapport.md`).
 3. Klik op **Kopiëren** om de Markdown in een AI-chat te plakken, of op **Opslaan** om een `.md`-bestand te downloaden.
 
@@ -31,9 +31,28 @@ Wat er bij het omzetten gebeurt:
 - De inhoudsopgave met paginanummers wordt overgeslagen: die is ruis voor een AI.
 - Lege tabelrijen en -kolommen, opmaaktabellen, dubbele koppen en overbodige witregels worden opgeschoond.
 
+### PDF omzetten naar Markdown
+
+1. Klik op **Word of PDF importeren** of sleep een `.pdf`-bestand in het venster.
+2. De PDF wordt omgezet en opent in de editor (`rapport.pdf` → `rapport.md`). Bij een lange PDF zie je onderin welke pagina wordt gelezen.
+3. Kopieer of sla op, net als bij Word.
+
+Een PDF bewaart de opbouw van een document niet altijd. Daarom zijn er twee manieren van omzetten:
+
+- **Toegankelijke PDF** (met labels, bijvoorbeeld uit Word opgeslagen met *Documentstructuurlabels voor toegankelijkheid*): koppen, lijsten, tabellen en afbeeldingsbeschrijvingen komen uit het document zelf. Kop- en voetteksten en paginanummers vallen weg.
+- **Gewone PDF**: de opbouw wordt afgeleid uit de opmaak. Grotere letters en nummering als *2.1* worden koppen, opsommingstekens worden lijsten en kolommen die onder elkaar uitlijnen worden een tabel. Kop- en voetteksten die op elke pagina terugkomen, paginanummers en de inhoudsopgave worden overgeslagen. Kijk het resultaat even na.
+
+Verder bij elke PDF:
+
+- Links blijven links; afgebroken woorden aan het eind van een regel worden weer heel.
+- Tekst in twee kolommen wordt in de goede volgorde gelezen.
+- Afbeeldingen worden `*[afbeelding: beschrijving]*` als de PDF een beschrijving heeft. De afbeeldingen zelf gaan niet mee, ook niet met *Afbeeldingen meenemen*.
+- Een gescande PDF zonder echte tekst kan niet worden omgezet: daarvoor is tekstherkenning (OCR) nodig. Scant je zelf, kies dan in je scanner of PDF-programma voor *doorzoekbare PDF*.
+- Een PDF met een wachtwoord moet je eerst zonder wachtwoord opslaan.
+
 ### Afbeeldingen meenemen
 
-Vink **Afbeeldingen meenemen** aan om de afbeeldingen te bewaren. Ze komen dan als verwijzing in de tekst (`![beschrijving][img-1]`), en de afbeeldingsdata staat onderaan het bestand. Zo blijft de tekst leesbaar.
+Vink **Afbeeldingen meenemen** aan om de afbeeldingen uit een Word-document te bewaren. Ze komen dan als verwijzing in de tekst (`![beschrijving][img-1]`), en de afbeeldingsdata staat onderaan het bestand. Zo blijft de tekst leesbaar.
 
 - Het `.md`-bestand wordt een stuk groter (een beleidsstuk van 32 KB kan bijvoorbeeld 900 KB worden).
 - **Kopiëren** laat de afbeeldingen altijd weg en zet er weer `*[afbeelding: beschrijving]*` voor in de plaats: een AI-chat kan ingebedde afbeeldingen niet lezen.
@@ -42,18 +61,18 @@ Vink **Afbeeldingen meenemen** aan om de afbeeldingen te bewaren. Ze komen dan a
 
 ### Privacy
 
-De omzetting gebeurt volledig in je eigen browser. Het document wordt nergens naartoe gestuurd, ook niet als de app op GitHub Pages draait. Alleen de conversiebibliotheken worden bij het eerste gebruik van een CDN (jsDelivr) geladen.
+De omzetting gebeurt volledig in je eigen browser. Het document wordt nergens naartoe gestuurd, ook niet als de app op GitHub Pages draait. Alleen de conversiebibliotheken (voor Word mammoth en turndown, voor PDF pdf.js van Mozilla) worden bij het eerste gebruik van een CDN (jsDelivr) geladen. pdf.js leest de PDF in een aparte achtergrondtaak (web worker) van je browser.
 
 ### Beperkingen
 
-- Alleen `.docx`. Sla oude `.doc`-bestanden eerst in Word op als `.docx`.
+- Word: alleen `.docx`. Sla oude `.doc`-bestanden eerst in Word op als `.docx`.
 - Automatische nummering van koppen (1.1, 2.3 …) komt niet mee, alleen de koptekst.
 - Tekstvakken en SmartArt worden niet altijd meegenomen.
 - Met een wachtwoord beveiligde documenten kunnen niet worden geopend.
 
 ### Koppeling met de Informatiemanagement-tool
 
-Staat deze pagina op hetzelfde websiteadres als de [Informatiemanagement-tool](https://github.com/mmulder82/informatiemanagement-tool), dan zet de knop **Naar Markdown** achter een Word-bijlage het document hier om (`#koppeling`). Met **Terugzetten** komt het `.md`-bestand als nieuwe bijlage terug. Een bestaand `.md` uit de tool opent hier ook; **Opslaan en terug** (of Cmd/Ctrl+S) schrijft de wijzigingen naar hetzelfde bestand, tenzij dat intussen elders is gewijzigd. Daarna sluit deze pagina zichzelf en gaat de browser terug naar de tool. Berichten gaan alleen tussen vensters op precies hetzelfde websiteadres; het document verlaat je browser niet.
+Staat deze pagina op hetzelfde websiteadres als de [Informatiemanagement-tool](https://github.com/mmulder82/informatiemanagement-tool), dan zet de knop **Naar Markdown** achter een Word- of PDF-bijlage het document hier om (`#koppeling`). Met **Terugzetten** komt het `.md`-bestand als nieuwe bijlage terug. Een bestaand `.md` uit de tool opent hier ook; **Opslaan en terug** (of Cmd/Ctrl+S) schrijft de wijzigingen naar hetzelfde bestand, tenzij dat intussen elders is gewijzigd. Daarna sluit deze pagina zichzelf en gaat de browser terug naar de tool. Berichten gaan alleen tussen vensters op precies hetzelfde websiteadres; het document verlaat je browser niet.
 
 ### Schrijven en bewerken
 
@@ -94,11 +113,13 @@ De app bestaat alleen uit statische bestanden en draait dus direct op GitHub Pag
 - [Marked](https://marked.js.org/) voor het tonen van Markdown
 - [Highlight.js](https://highlightjs.org/) voor syntax highlighting
 - [Mammoth.js](https://github.com/mwilliamson/mammoth.js) en [Turndown](https://github.com/mixmark-io/turndown) voor Word → Markdown (pas geladen als je een Word-bestand importeert)
+- [pdf.js](https://mozilla.github.io/pdf.js/) van Mozilla (Apache-licentie 2.0) voor PDF → Markdown (pas geladen als je een PDF importeert)
 
 | Bestand | Inhoud |
 | --- | --- |
 | `index.html` | De pagina |
 | `app.js` | Editor, preview, bestanden, kopiëren, opslaan |
 | `word-import.js` | Word → Markdown, inclusief opschoning voor AI |
+| `pdf-import.js` | PDF → Markdown: getagde PDF's via de labels, andere via de opmaak |
 | `i18n.js` | Alle teksten in het Nederlands en Engels |
 | `styles.css` | Opmaak, licht en donker |

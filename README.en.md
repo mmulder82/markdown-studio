@@ -2,11 +2,11 @@
 
 [Nederlands](README.md) · **English**
 
-Read and write Markdown with a live preview, and convert Word documents to Markdown so AI can read and interpret them quickly. Everything runs in your own browser: nothing is uploaded.
+Read and write Markdown with a live preview, and convert Word documents and PDFs to Markdown so AI can read and interpret them quickly. Everything runs in your own browser: nothing is uploaded.
 
 ## Features
 
-- 📄 **Import Word**: convert `.docx` documents into clean Markdown
+- 📄 **Import Word or PDF**: convert `.docx` documents and PDFs into clean Markdown
 - 🖼️ **Include images** (optional): keep the images from Word in the `.md` file
 - 📋 **Copy for AI**: copy the Markdown in one click to paste into an AI chat
 - ✍️ **Live editor**: write Markdown and see the result instantly
@@ -20,7 +20,7 @@ Read and write Markdown with a live preview, and convert Word documents to Markd
 
 ### Convert a Word document to Markdown
 
-1. Click **Import Word** or drop a `.docx` file into the window.
+1. Click **Import Word or PDF** or drop a `.docx` file into the window.
 2. The document is converted and opens in the editor (`report.docx` → `report.md`).
 3. Click **Copy** to paste the Markdown into an AI chat, or **Save** to download a `.md` file.
 
@@ -31,9 +31,28 @@ What happens during conversion:
 - The table of contents with page numbers is skipped: it is noise for an AI.
 - Empty table rows and columns, layout tables, duplicate headings and extra blank lines are cleaned up.
 
+### Convert a PDF to Markdown
+
+1. Click **Import Word or PDF** or drop a `.pdf` file into the window.
+2. The PDF is converted and opens in the editor (`report.pdf` → `report.md`). For a long PDF the page being read is shown at the bottom.
+3. Copy or save, just like with Word.
+
+A PDF does not always keep the structure of a document. That is why there are two ways of converting:
+
+- **Accessible (tagged) PDF**, for example saved from Word with *Document structure tags for accessibility*: headings, lists, tables and image descriptions come from the document itself. Headers, footers and page numbers are left out.
+- **Regular PDF**: the structure is derived from the layout. Larger text and numbering such as *2.1* become headings, bullets become lists and columns that line up become a table. Headers and footers repeated on every page, page numbers and the table of contents are skipped. Please check the result.
+
+For every PDF:
+
+- Links stay links; words hyphenated at the end of a line are joined again.
+- Text in two columns is read in the right order.
+- Images become `*[image: description]*` when the PDF has a description. The images themselves are not kept, not even with *Include images*.
+- A scanned PDF without real text cannot be converted: that needs text recognition (OCR). If you scan yourself, choose *searchable PDF* in your scanner or PDF software.
+- Save a password-protected PDF without the password first.
+
 ### Include images
 
-Tick **Include images** to keep the images. They are referenced in the text (`![description][img-1]`) and the image data is placed at the bottom of the file, so the text stays readable.
+Tick **Include images** to keep the images from a Word document. They are referenced in the text (`![description][img-1]`) and the image data is placed at the bottom of the file, so the text stays readable.
 
 - The `.md` file becomes much larger (a 32 KB policy document can grow to 900 KB, for example).
 - **Copy** always leaves the images out and puts `*[image: description]*` back in their place: an AI chat cannot read embedded images.
@@ -42,18 +61,18 @@ Tick **Include images** to keep the images. They are referenced in the text (`![
 
 ### Privacy
 
-Conversion happens entirely in your own browser. The document is never sent anywhere, not even when the app runs on GitHub Pages. Only the conversion libraries are loaded from a CDN (jsDelivr) on first use.
+Conversion happens entirely in your own browser. The document is never sent anywhere, not even when the app runs on GitHub Pages. Only the conversion libraries (mammoth and turndown for Word, Mozilla's pdf.js for PDF) are loaded from a CDN (jsDelivr) on first use. pdf.js reads the PDF in a separate background task (web worker) of your browser.
 
 ### Limitations
 
-- `.docx` only. Save old `.doc` files as `.docx` in Word first.
+- Word: `.docx` only. Save old `.doc` files as `.docx` in Word first.
 - Automatic heading numbering (1.1, 2.3 …) is not included, only the heading text.
 - Text boxes and SmartArt are not always included.
 - Password-protected documents cannot be opened.
 
 ### Link with the Informatiemanagement tool
 
-When this page is served from the same web address as the [Informatiemanagement tool](https://github.com/mmulder82/informatiemanagement-tool), the **Naar Markdown** button next to a Word attachment converts the document here (`#koppeling`). **Send back** returns the `.md` file as a new attachment. An existing `.md` from the tool opens here too; **Save and return** (or Cmd/Ctrl+S) writes the changes to the same file, unless it was changed elsewhere in the meantime. The page then closes itself and the browser returns to the tool. Messages only travel between windows on exactly the same web address; the document never leaves your browser.
+When this page is served from the same web address as the [Informatiemanagement tool](https://github.com/mmulder82/informatiemanagement-tool), the **Naar Markdown** button next to a Word or PDF attachment converts the document here (`#koppeling`). **Send back** returns the `.md` file as a new attachment. An existing `.md` from the tool opens here too; **Save and return** (or Cmd/Ctrl+S) writes the changes to the same file, unless it was changed elsewhere in the meantime. The page then closes itself and the browser returns to the tool. Messages only travel between windows on exactly the same web address; the document never leaves your browser.
 
 ### Writing and editing
 
@@ -94,11 +113,13 @@ The app consists of static files only, so it runs directly on GitHub Pages:
 - [Marked](https://marked.js.org/) for rendering Markdown
 - [Highlight.js](https://highlightjs.org/) for syntax highlighting
 - [Mammoth.js](https://github.com/mwilliamson/mammoth.js) and [Turndown](https://github.com/mixmark-io/turndown) for Word → Markdown (only loaded when you import a Word file)
+- Mozilla's [pdf.js](https://mozilla.github.io/pdf.js/) (Apache License 2.0) for PDF → Markdown (only loaded when you import a PDF)
 
 | File | Contents |
 | --- | --- |
 | `index.html` | The page |
 | `app.js` | Editor, preview, files, copy, save |
 | `word-import.js` | Word → Markdown, including clean-up for AI |
+| `pdf-import.js` | PDF → Markdown: tagged PDFs via their tags, others via the layout |
 | `i18n.js` | All texts in Dutch and English |
 | `styles.css` | Styling, light and dark |

@@ -21,10 +21,10 @@
 
             'sidebar.new': 'Nieuw bestand',
             'sidebar.open': 'Open MD-bestand',
-            'sidebar.importWord': 'Word importeren',
-            'sidebar.importWordTitle': 'Zet een Word-document (.docx) om naar Markdown',
+            'sidebar.importWord': 'Word of PDF importeren',
+            'sidebar.importWordTitle': 'Zet een Word-document (.docx) of een PDF om naar Markdown',
             'sidebar.includeImages': 'Afbeeldingen meenemen',
-            'sidebar.includeImagesHint': 'Bewaart afbeeldingen in het .md-bestand (veel groter). "Kopiëren" voor een AI-chat laat ze altijd weg.',
+            'sidebar.includeImagesHint': 'Bewaart afbeeldingen uit Word in het .md-bestand (veel groter). Bij een PDF komt alleen de beschrijving mee. "Kopiëren" voor een AI-chat laat afbeeldingen altijd weg.',
             'sidebar.recent': 'Recent geopend',
             'sidebar.recentEmpty': 'Nog geen bestanden geopend',
 
@@ -49,14 +49,14 @@
             'link.noReply': 'De Informatiemanagement-tool reageert niet. Is het tabblad waar je vandaan kwam nog open?',
             'link.waiting': 'Wachten op het document uit de Informatiemanagement-tool…',
 
-            'drop.title': 'Sleep een .md- of Word-bestand hierheen',
-            'drop.text': 'Word-documenten (.docx) worden omgezet naar Markdown, zodat AI ze makkelijk kan lezen.<br>Dat gebeurt in je eigen browser: het document wordt nergens naartoe gestuurd.',
+            'drop.title': 'Sleep een .md-, Word- of PDF-bestand hierheen',
+            'drop.text': 'Word-documenten (.docx) en PDF\'s worden omgezet naar Markdown, zodat AI ze makkelijk kan lezen.<br>Dat gebeurt in je eigen browser: het document wordt nergens naartoe gestuurd.',
             'editor.placeholder': 'Begin met typen... Gebruik Markdown-syntax voor opmaak.',
             'file.untitled': 'Naamloos.md',
             'picker.markdown': 'Markdown-bestanden',
 
             'alert.recentReopen': 'Vanwege de beveiliging van je browser moet je het bestand opnieuw selecteren. Gebruik "Open MD-bestand" en ga naar: {path}',
-            'alert.wrongType': 'Selecteer een .md-, .markdown- of Word-bestand (.docx).',
+            'alert.wrongType': 'Selecteer een .md-, .markdown-, Word- (.docx) of PDF-bestand.',
             'alert.readError': 'Fout bij het lezen van het bestand.',
 
             'word.converting': '"{name}" wordt omgezet…',
@@ -69,6 +69,16 @@
             'word.error.invalid': 'Dit bestand kon niet worden gelezen. Is het een geldig .docx-bestand zonder wachtwoord?',
             'word.error.generic': 'Omzetten mislukt.',
             'copy.withoutImages': 'Gekopieerd zonder afbeeldingen: een AI-chat kan ingebedde afbeeldingen niet lezen. Opslaan bewaart ze wel.',
+
+            'pdf.progress': '"{name}" wordt omgezet… pagina {page} van {pages}',
+            'pdf.converted': 'Omgezet uit PDF: {chars} tekens, {pages} pagina(\'s). Koppen, lijsten en tabellen zijn afgeleid uit de opmaak; kijk ze even na.',
+            'pdf.convertedTagged': 'Omgezet uit PDF: {chars} tekens, {pages} pagina(\'s). Deze PDF is toegankelijk gemaakt, dus koppen, lijsten en tabellen komen uit het document zelf.',
+            'pdf.emptyPages': '{n} pagina(\'s) zonder tekst (een scan?) overgeslagen.',
+            'pdf.error.libs': 'De PDF-bibliotheek kon niet worden geladen. Ben je online?',
+            'pdf.error.password': 'Deze PDF is beveiligd met een wachtwoord. Bewaar hem zonder wachtwoord en probeer het opnieuw.',
+            'pdf.error.invalid': 'Dit bestand kon niet worden gelezen. Is het een geldige PDF?',
+            'pdf.error.noText': 'Deze PDF bevat geen tekst, alleen afbeeldingen (waarschijnlijk een scan). Omzetten kan alleen bij een PDF met echte tekst.',
+            'pdf.error.generic': 'Omzetten mislukt.',
 
             'date.justNow': 'Zojuist',
             'date.minutes': '{n} min geleden',
@@ -112,10 +122,10 @@ function hallo() {
 
             'sidebar.new': 'New file',
             'sidebar.open': 'Open MD file',
-            'sidebar.importWord': 'Import Word',
-            'sidebar.importWordTitle': 'Convert a Word document (.docx) to Markdown',
+            'sidebar.importWord': 'Import Word or PDF',
+            'sidebar.importWordTitle': 'Convert a Word document (.docx) or a PDF to Markdown',
             'sidebar.includeImages': 'Include images',
-            'sidebar.includeImagesHint': 'Keeps images in the .md file (much larger). "Copy" for an AI chat always leaves them out.',
+            'sidebar.includeImagesHint': 'Keeps images from Word in the .md file (much larger). For a PDF only the description is kept. "Copy" for an AI chat always leaves images out.',
             'sidebar.recent': 'Recently opened',
             'sidebar.recentEmpty': 'No files opened yet',
 
@@ -140,14 +150,14 @@ function hallo() {
             'link.noReply': 'The Informatiemanagement tool is not responding. Is the tab you came from still open?',
             'link.waiting': 'Waiting for the document from the Informatiemanagement tool…',
 
-            'drop.title': 'Drop a .md or Word file here',
-            'drop.text': 'Word documents (.docx) are converted to Markdown, so AI can read them easily.<br>This happens in your own browser: the document is never sent anywhere.',
+            'drop.title': 'Drop a .md, Word or PDF file here',
+            'drop.text': 'Word documents (.docx) and PDFs are converted to Markdown, so AI can read them easily.<br>This happens in your own browser: the document is never sent anywhere.',
             'editor.placeholder': 'Start typing... Use Markdown syntax for formatting.',
             'file.untitled': 'Untitled.md',
             'picker.markdown': 'Markdown files',
 
             'alert.recentReopen': 'For browser security reasons you need to select the file again. Use "Open MD file" and go to: {path}',
-            'alert.wrongType': 'Please select a .md, .markdown or Word (.docx) file.',
+            'alert.wrongType': 'Please select a .md, .markdown, Word (.docx) or PDF file.',
             'alert.readError': 'Error reading the file.',
 
             'word.converting': 'Converting "{name}"…',
@@ -160,6 +170,16 @@ function hallo() {
             'word.error.invalid': 'This file could not be read. Is it a valid .docx file without a password?',
             'word.error.generic': 'Conversion failed.',
             'copy.withoutImages': 'Copied without images: an AI chat cannot read embedded images. Saving keeps them.',
+
+            'pdf.progress': 'Converting "{name}"… page {page} of {pages}',
+            'pdf.converted': 'Converted from PDF: {chars} characters, {pages} page(s). Headings, lists and tables were derived from the layout; please check them.',
+            'pdf.convertedTagged': 'Converted from PDF: {chars} characters, {pages} page(s). This PDF is accessible (tagged), so headings, lists and tables come from the document itself.',
+            'pdf.emptyPages': '{n} page(s) without text (scanned?) skipped.',
+            'pdf.error.libs': 'The PDF library could not be loaded. Are you online?',
+            'pdf.error.password': 'This PDF is protected with a password. Save it without a password and try again.',
+            'pdf.error.invalid': 'This file could not be read. Is it a valid PDF?',
+            'pdf.error.noText': 'This PDF contains no text, only images (probably a scan). Only PDFs with real text can be converted.',
+            'pdf.error.generic': 'Conversion failed.',
 
             'date.justNow': 'Just now',
             'date.minutes': '{n} min ago',

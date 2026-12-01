@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Markdown Studio</title>
     <!-- Tweede vangnet naast het veilig weergeven van Markdown: geen inline scripts, geen verbindingen naar buiten -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; font-src 'self' https://cdn.jsdelivr.net; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
-    <meta name="description" content="Markdown lezen, schrijven en Word-documenten omzetten naar Markdown voor AI. Read and write Markdown, and convert Word documents to Markdown for AI.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; font-src 'self' https://cdn.jsdelivr.net; connect-src 'none'; worker-src blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+    <meta name="description" content="Markdown lezen, schrijven en Word-documenten en PDF's omzetten naar Markdown voor AI. Read and write Markdown, and convert Word documents and PDFs to Markdown for AI.">
     <link rel="icon" href="favicon.ico" sizes="32x32">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -54,7 +54,7 @@
                     <polyline points="14 2 14 8 20 8"></polyline>
                     <polyline points="8 13 9.5 18 12 14 14.5 18 16 13"></polyline>
                 </svg>
-                <span data-i18n="sidebar.importWord">Word importeren</span>
+                <span data-i18n="sidebar.importWord">Word of PDF importeren</span>
             </button>
 
             <label class="option-toggle" data-i18n-title="sidebar.includeImagesHint">
@@ -114,7 +114,7 @@
                         <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
                         <polyline points="13 2 13 9 20 9"></polyline>
                     </svg>
-                    <h2 data-i18n="drop.title">Sleep een .md- of Word-bestand hierheen</h2>
+                    <h2 data-i18n="drop.title">Sleep een .md-, Word- of PDF-bestand hierheen</h2>
                     <p data-i18n-html="drop.text"></p>
                 </div>
             </div>
@@ -132,12 +132,13 @@
     </div>
 
     <input type="file" id="file-input" accept=".md,.markdown" style="display: none;">
-    <input type="file" id="word-input" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display: none;">
+    <input type="file" id="word-input" accept=".docx,.doc,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf" style="display: none;">
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <script src="i18n.js"></script>
     <script src="word-import.js"></script>
+    <script src="pdf-import.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
