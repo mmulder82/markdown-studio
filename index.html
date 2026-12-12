@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Markdown Studio</title>
     <!-- Tweede vangnet naast het veilig weergeven van Markdown: geen inline scripts, geen verbindingen naar buiten -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; font-src 'self' https://cdn.jsdelivr.net; connect-src 'none'; worker-src blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'none'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
     <meta name="description" content="Markdown lezen, schrijven en Word-documenten en PDF's omzetten naar Markdown voor AI. Read and write Markdown, and convert Word documents and PDFs to Markdown for AI.">
     <link rel="icon" href="favicon.ico" sizes="32x32">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="stylesheet" href="styles.css">
-    <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css" id="highlight-light">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css" id="highlight-dark" disabled>
+    <script src="lib/marked/marked.min.js"></script>
+    <script src="lib/highlightjs/highlight.min.js"></script>
+    <link rel="stylesheet" href="lib/highlightjs/styles/github.min.css" id="highlight-light">
+    <link rel="stylesheet" href="lib/highlightjs/styles/github-dark.min.css" id="highlight-dark" disabled>
 </head>
 <body class="light-mode">
     <div class="container">

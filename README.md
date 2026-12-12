@@ -61,7 +61,7 @@ Vink **Afbeeldingen meenemen** aan om de afbeeldingen uit een Word-document te b
 
 ### Privacy
 
-De omzetting gebeurt volledig in je eigen browser. Het document wordt nergens naartoe gestuurd, ook niet als de app op GitHub Pages draait. Alleen de conversiebibliotheken (voor Word mammoth en turndown, voor PDF pdf.js van Mozilla) worden bij het eerste gebruik van een CDN (jsDelivr) geladen. pdf.js leest de PDF in een aparte achtergrondtaak (web worker) van je browser.
+De omzetting gebeurt volledig in je eigen browser. Het document wordt nergens naartoe gestuurd, ook niet als de app op GitHub Pages draait. Ook de bibliotheken (voor Word mammoth en turndown, voor PDF pdf.js van Mozilla, en Marked en Highlight.js) staan in de app zelf, in de map `lib`. De app maakt dus geen verbinding met een andere server en werkt ook zonder internet. pdf.js leest de PDF in een aparte achtergrondtaak (web worker) van je browser.
 
 ### Beperkingen
 
@@ -110,6 +110,7 @@ De app bestaat alleen uit statische bestanden en draait dus direct op GitHub Pag
 ## Technologie
 
 - Pure HTML, CSS en JavaScript, zonder build-stap of installatie
+- Alle bibliotheken worden meegeleverd in de map `lib` (versies en controle in `lib/VERSIES.md`), net als bij de PDF-tool
 - [Marked](https://marked.js.org/) voor het tonen van Markdown
 - [Highlight.js](https://highlightjs.org/) voor syntax highlighting
 - [Mammoth.js](https://github.com/mwilliamson/mammoth.js) en [Turndown](https://github.com/mixmark-io/turndown) voor Word → Markdown (pas geladen als je een Word-bestand importeert)
@@ -123,3 +124,8 @@ De app bestaat alleen uit statische bestanden en draait dus direct op GitHub Pag
 | `pdf-import.js` | PDF → Markdown: getagde PDF's via de labels, andere via de opmaak |
 | `i18n.js` | Alle teksten in het Nederlands en Engels |
 | `styles.css` | Opmaak, licht en donker |
+| `lib/` | Meegeleverde bibliotheken (zie `lib/VERSIES.md`) |
+
+## Licentie
+
+Markdown Studio valt onder de [European Union Public Licence 1.2](LICENSE) (EUPL-1.2), net als de Informatiemanagement-tool. De meegeleverde bibliotheken in `lib/` houden hun eigen licentie (zie `lib/VERSIES.md`).
