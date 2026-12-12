@@ -61,7 +61,7 @@ Tick **Include images** to keep the images from a Word document. They are refere
 
 ### Privacy
 
-Conversion happens entirely in your own browser. The document is never sent anywhere, not even when the app runs on GitHub Pages. Only the conversion libraries (mammoth and turndown for Word, Mozilla's pdf.js for PDF) are loaded from a CDN (jsDelivr) on first use. pdf.js reads the PDF in a separate background task (web worker) of your browser.
+Conversion happens entirely in your own browser. The document is never sent anywhere, not even when the app runs on GitHub Pages. The libraries (mammoth and turndown for Word, Mozilla's pdf.js for PDF, plus Marked and Highlight.js) are part of the app itself, in the `lib` folder. The app makes no connection to any other server and also works offline. pdf.js reads the PDF in a separate background task (web worker) of your browser.
 
 ### Limitations
 
@@ -110,6 +110,7 @@ The app consists of static files only, so it runs directly on GitHub Pages:
 ## Technology
 
 - Plain HTML, CSS and JavaScript, no build step or installation
+- All libraries are bundled in the `lib` folder (versions and checks in `lib/VERSIES.md`), just like the PDF tool
 - [Marked](https://marked.js.org/) for rendering Markdown
 - [Highlight.js](https://highlightjs.org/) for syntax highlighting
 - [Mammoth.js](https://github.com/mwilliamson/mammoth.js) and [Turndown](https://github.com/mixmark-io/turndown) for Word → Markdown (only loaded when you import a Word file)
@@ -122,4 +123,9 @@ The app consists of static files only, so it runs directly on GitHub Pages:
 | `word-import.js` | Word → Markdown, including clean-up for AI |
 | `pdf-import.js` | PDF → Markdown: tagged PDFs via their tags, others via the layout |
 | `i18n.js` | All texts in Dutch and English |
+| `lib/` | Bundled libraries (see `lib/VERSIES.md`) |
 | `styles.css` | Styling, light and dark |
+
+## License
+
+Markdown Studio is licensed under the [European Union Public Licence 1.2](LICENSE) (EUPL-1.2), like the Informatiemanagement tool. The bundled libraries in `lib/` keep their own licenses (see `lib/VERSIES.md`).

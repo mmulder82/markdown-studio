@@ -24,8 +24,8 @@
 (function (global) {
     'use strict';
 
-    const PDFJS_VERSION = '6.5.438'; // zelfde versie als de PDF-tool
-    const PDFJS_BASE = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}/build/`;
+    const PDFJS_VERSION = '6.5.438'; // zelfde versie als de PDF-tool; meegeleverd in lib/ (zie lib/VERSIES.md)
+    const PDFJS_BASE = typeof document !== 'undefined' ? new URL('lib/pdfjs-dist/build/', document.baseURI).href : '';
 
     const DEFAULT_LABELS = { image: 'afbeelding' };
 
@@ -48,7 +48,7 @@
                 })
                 .catch(() => {
                     libPromise = null;
-                    throw importError('libs', 'Could not load the PDF library. Are you online?');
+                    throw importError('libs', 'Could not load the PDF library.');
                 });
         }
         return libPromise;

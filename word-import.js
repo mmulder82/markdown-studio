@@ -17,9 +17,10 @@
 (function (global) {
     'use strict';
 
+    // Meegeleverd in lib/ (zie lib/VERSIES.md): er gaat niets naar een externe server.
     const LIBS = [
-        'https://cdn.jsdelivr.net/npm/mammoth@1.13.0/mammoth.browser.min.js',
-        'https://cdn.jsdelivr.net/npm/turndown@7.2.4/dist/turndown.js',
+        'lib/mammoth/mammoth.browser.min.js',  // mammoth 1.13.0
+        'lib/turndown/turndown.js',            // turndown 7.2.4
     ];
 
     // Extra stijlregels voor mammoth (Engelse én Nederlandse Word-stijlnamen).
@@ -55,7 +56,7 @@
             const s = document.createElement('script');
             s.src = src;
             s.onload = resolve;
-            s.onerror = () => reject(importError('libs', 'Could not load the conversion library. Are you online?'));
+            s.onerror = () => reject(importError('libs', 'Could not load the conversion library.'));
             document.head.appendChild(s);
         });
     }
