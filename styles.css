@@ -19,8 +19,8 @@ body.light-mode {
     --text-primary: #1d1d1f;
     --text-secondary: #6e6e73;
     --border-color: #d2d2d7;
-    --accent-color: #007aff;
-    --accent-hover: #0051d5;
+    --accent-color: #0f6cbd;
+    --accent-hover: #115ea3;
     --shadow: rgba(0, 0, 0, 0.1);
 }
 
@@ -32,8 +32,8 @@ body.dark-mode {
     --text-primary: #f5f5f7;
     --text-secondary: #98989d;
     --border-color: #48484a;
-    --accent-color: #0a84ff;
-    --accent-hover: #409cff;
+    --accent-color: #2b7fe3;
+    --accent-hover: #4a93ee;
     --shadow: rgba(0, 0, 0, 0.5);
 }
 
