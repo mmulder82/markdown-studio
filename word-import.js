@@ -30,7 +30,7 @@
         // Inhoudsopgave overslaan: paginanummers zijn ruis voor een AI.
         "p[style-name='TOC Heading'] => !",
         "p[style-name='Kop van inhoudsopgave'] => !",
-        "p[style-name='stlToC'] => !", // huisstijl Gooise Meren
+        "p[style-name='stlToC'] => !", // inhoudsopgave-stijl uit een huisstijlsjabloon
     ];
     for (const name of ['toc', 'TOC', 'Inhopg']) {
         for (let i = 1; i <= 9; i++) STYLE_MAP.push(`p[style-name='${name} ${i}'] => !`);
