@@ -1,5 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#007aff"/>
+  <defs>
+    <linearGradient id="g" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#2a86d6"/>
+      <stop offset="0.55" stop-color="#0f6cbd"/>
+      <stop offset="1" stop-color="#0a4d99"/>
+    </linearGradient>
+  </defs>
+  <!-- Zelfde blauwe verloop en hoeken als het icoon van de Informatiemanagement-tool -->
+  <rect width="64" height="64" rx="18" fill="url(#g)"/>
   <!-- Markdown-teken "M↓" -->
   <g transform="translate(-0.25 12.8) scale(0.3)" fill="#fff">
     <path d="M30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39z"/>
