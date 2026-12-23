@@ -9,12 +9,13 @@ Read and write Markdown with a live preview, and convert Word documents and PDFs
 - 📄 **Import Word or PDF**: convert `.docx` documents and PDFs into clean Markdown
 - 🖼️ **Include images** (optional): keep the images from Word in the `.md` file
 - 📋 **Copy for AI**: copy the Markdown in one click to paste into an AI chat
+- 🕶️ **Anonymise**: find names, email addresses, phone numbers, citizen service numbers (BSN), bank accounts and addresses, and replace them before you share the text
 - ✍️ **Live editor**: write Markdown and see the result instantly
 - 👁️ **Views**: split, editor only or preview only
 - 🌓 **Dark mode** and 🇳🇱/🇬🇧 **Dutch and English**
 - 💻 **Syntax highlighting** for code blocks
 - 📚 **Recently opened** and 🎯 **drag and drop**
-- 💾 **Save** in one click or with Cmd+S
+- 💾 **Save** in one click or with Cmd+S, with a warning when you are about to lose work
 
 ## Usage
 
@@ -59,6 +60,17 @@ Tick **Include images** to keep the images from a Word document. They are refere
 - **Save** keeps them.
 - Image formats a browser cannot display (such as EMF from older Word documents) always become a description.
 
+### Remove personal data (anonymise)
+
+1. Click **Anonymise**. The app looks for names, email addresses, phone numbers, BSNs, bank accounts, addresses and dates of birth. Detection is aimed at Dutch documents.
+2. Check the text. Everything in yellow will be replaced. Untick what may stay. If something was missed, select it in the text and click **Add**.
+3. Choose **Copy anonymised** to paste the text into an AI chat, or **Open as copy** to turn it into a new file. Your own document does not change.
+
+- The same person gets the same label everywhere, for example `[PERSON 1]`, also where only the surname is used later on.
+- **Automatic detection always misses something**, names in particular. You remain responsible for the final check.
+- Images are always left out.
+- If you use the regular **Copy** button and the text may contain personal data, you get a notice.
+
 ### Privacy
 
 Conversion happens entirely in your own browser. The document is never sent anywhere, not even when the app runs on GitHub Pages. The libraries (mammoth and turndown for Word, Mozilla's pdf.js for PDF, plus Marked and Highlight.js) are part of the app itself, in the `lib` folder. The app makes no connection to any other server and also works offline. pdf.js reads the PDF in a separate background task (web worker) of your browser.
@@ -79,6 +91,7 @@ When this page is served from the same web address as the [Informatiemanagement 
 - **New file**: start with an example document.
 - **Open MD file**, or drop a `.md` file into the window.
 - **Save** (Cmd/Ctrl+S) writes back to the opened file if your browser supports it (Chrome, Edge). Otherwise the file is downloaded.
+- Unsaved work is shown next to the file name. The app asks before you close the tab or open something else.
 
 ### Keyboard shortcuts
 
@@ -122,6 +135,8 @@ The app consists of static files only, so it runs directly on GitHub Pages:
 | `app.js` | Editor, preview, files, copy, save |
 | `word-import.js` | Word → Markdown, including clean-up for AI |
 | `pdf-import.js` | PDF → Markdown: tagged PDFs via their tags, others via the layout |
+| `anonymize.js` | Detecting and replacing personal data |
+| `anonymize-ui.js` | The Anonymise window |
 | `i18n.js` | All texts in Dutch and English |
 | `lib/` | Bundled libraries (see `lib/VERSIES.md`) |
 | `styles.css` | Styling, light and dark |

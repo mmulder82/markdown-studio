@@ -10,7 +10,7 @@
     <link rel="icon" href="favicon.ico" sizes="32x32">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=2026-12-23">
     <script src="lib/marked/marked.min.js"></script>
     <script src="lib/highlightjs/highlight.min.js"></script>
     <link rel="stylesheet" href="lib/highlightjs/styles/github.min.css" id="highlight-light">
@@ -74,6 +74,7 @@
             <div id="toolbar" class="toolbar" style="display: none;">
                 <div class="toolbar-left">
                     <span id="file-name" class="file-name-display"></span>
+                    <span id="unsaved" class="unsaved" data-i18n="toolbar.unsaved" hidden>Niet opgeslagen</span>
                 </div>
                 <div class="toolbar-right">
                     <button id="copy-markdown" class="toolbar-button" data-i18n-title="toolbar.copyTitle">
@@ -82,6 +83,14 @@
                             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                         </svg>
                         <span data-i18n="toolbar.copy">Kopiëren</span>
+                    </button>
+                    <button id="anonymize" class="toolbar-button" data-i18n-title="anon.buttonTitle">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="4"></circle>
+                            <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"></path>
+                            <path d="M3 3l18 18"></path>
+                        </svg>
+                        <span data-i18n="anon.button">Anonimiseren</span>
                     </button>
                     <button id="view-toggle" class="toolbar-button" data-i18n-title="toolbar.viewTitle">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -134,11 +143,46 @@
     <input type="file" id="file-input" accept=".md,.markdown" style="display: none;">
     <input type="file" id="word-input" accept=".docx,.doc,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf" style="display: none;">
 
+    <!-- Persoonsgegevens nakijken en vervangen -->
+    <dialog id="anon-dialog" class="dialog anon-dialog" aria-labelledby="anon-title">
+        <div class="anon-head">
+            <h2 id="anon-title" data-i18n="anon.title">Anonimiseren</h2>
+            <p data-i18n="anon.intro"></p>
+        </div>
+        <div class="anon-body">
+            <div class="anon-side">
+                <form id="anon-add" class="anon-add">
+                    <input id="anon-term" type="text" autocomplete="off" spellcheck="false" maxlength="200" data-i18n-placeholder="anon.addPlaceholder" data-i18n-label="anon.addPlaceholder">
+                    <button type="submit" class="toolbar-button" data-i18n="anon.add">Toevoegen</button>
+                </form>
+                <div id="anon-list" class="anon-list"></div>
+            </div>
+            <div id="anon-preview" class="anon-preview" tabindex="0" role="region" data-i18n-label="anon.previewLabel"></div>
+        </div>
+        <div class="dialog-actions">
+            <span id="anon-count" class="anon-count" role="status"></span>
+            <button id="anon-cancel" type="button" class="toolbar-button" data-i18n="dialog.cancel">Annuleren</button>
+            <button id="anon-open" type="button" class="toolbar-button" data-i18n="anon.open" data-i18n-title="anon.openTitle">Open als kopie</button>
+            <button id="anon-copy" type="button" class="toolbar-button primary" data-i18n="anon.copy">Kopieer geanonimiseerd</button>
+        </div>
+    </dialog>
+
+    <dialog id="discard-dialog" class="dialog" aria-labelledby="discard-title">
+        <h2 id="discard-title" data-i18n="discard.title">Wijzigingen niet opgeslagen</h2>
+        <p id="discard-text"></p>
+        <div class="dialog-actions">
+            <button id="discard-cancel" type="button" class="toolbar-button primary" data-i18n="discard.stay">Terug naar het document</button>
+            <button id="discard-ok" type="button" class="toolbar-button" data-i18n="discard.go">Doorgaan zonder opslaan</button>
+        </div>
+    </dialog>
+
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <script src="i18n.js"></script>
-    <script src="word-import.js"></script>
-    <script src="pdf-import.js"></script>
-    <script src="app.js"></script>
+    <script src="i18n.js?v=2026-12-23"></script>
+    <script src="word-import.js?v=2026-12-23"></script>
+    <script src="pdf-import.js?v=2026-12-23"></script>
+    <script src="anonymize.js?v=2026-12-23"></script>
+    <script src="app.js?v=2026-12-23"></script>
+    <script src="anonymize-ui.js?v=2026-12-23"></script>
 </body>
 </html>

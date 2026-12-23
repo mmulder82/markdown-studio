@@ -15,3 +15,6 @@
 *.xls
 *.pptx
 ~$*
+
+# Voor de tests
+node_modules/
