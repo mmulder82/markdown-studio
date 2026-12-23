@@ -5,6 +5,7 @@
  *              data-i18n-html="sleutel"        -> innerHTML (alleen voor eigen teksten met <br>)
  *              data-i18n-title="sleutel"       -> title-attribuut
  *              data-i18n-placeholder="sleutel" -> placeholder
+ *              data-i18n-label="sleutel"       -> aria-label
  * In JS:       t('sleutel', { variabele: waarde })
  */
 (function (global) {
@@ -48,6 +49,41 @@
             'link.error': 'Terugzetten is niet gelukt: {error}',
             'link.noReply': 'De Informatiemanagement-tool reageert niet. Is het tabblad waar je vandaan kwam nog open?',
             'link.waiting': 'Wachten op het document uit de Informatiemanagement-tool…',
+
+            'toolbar.unsaved': 'Niet opgeslagen',
+
+            'dialog.cancel': 'Annuleren',
+            'discard.title': 'Wijzigingen niet opgeslagen',
+            'discard.text': '"{name}" is nog niet opgeslagen. Ga je door, dan ben je de wijzigingen kwijt.',
+            'discard.stay': 'Terug naar het document',
+            'discard.go': 'Doorgaan zonder opslaan',
+
+            'anon.button': 'Anonimiseren',
+            'anon.buttonTitle': 'Zoek persoonsgegevens en vervang ze, bijvoorbeeld vóór je de tekst in een AI-chat plakt',
+            'anon.title': 'Anonimiseren',
+            'anon.intro': 'De gemarkeerde gegevens worden vervangen. Kijk de tekst zelf na: automatisch herkennen mist altijd iets, vooral namen. Selecteer een gemist woord in de tekst om het toe te voegen.',
+            'anon.addPlaceholder': 'Zelf een woord of naam toevoegen',
+            'anon.add': 'Toevoegen',
+            'anon.previewLabel': 'Tekst met de gevonden gegevens gemarkeerd',
+            'anon.empty': 'Niets gevonden. Kijk de tekst toch even na en voeg zelf toe wat eruit moet.',
+            'anon.count': '{on} van {all} gegevens worden vervangen',
+            'anon.also': 'ook: {variants}',
+            'anon.times': '{n}×',
+            'anon.remove': 'Verwijder uit de lijst',
+            'anon.termMissing': '"{term}" staat niet in de tekst.',
+            'anon.termTaken': '"{term}" staat al in de lijst.',
+            'anon.copy': 'Kopieer geanonimiseerd',
+            'anon.copied': 'Geanonimiseerde tekst gekopieerd. Je document is niet veranderd.',
+            'anon.open': 'Open als kopie',
+            'anon.openTitle': 'Open de geanonimiseerde tekst als nieuw document. Het origineel blijft zoals het is.',
+            'anon.opened': 'Dit is een geanonimiseerde kopie, zonder afbeeldingen. Het origineel is niet veranderd.',
+            'anon.suffix': 'anoniem',
+            'anon.copyHint': 'Gekopieerd. Let op: er staan mogelijk persoonsgegevens in ({n}). Haal ze weg met Anonimiseren.',
+            'anon.type.person': 'Namen', 'anon.type.email': 'E-mailadressen', 'anon.type.phone': 'Telefoonnummers',
+            'anon.type.bsn': 'Burgerservicenummers', 'anon.type.iban': 'Rekeningnummers', 'anon.type.address': 'Adressen',
+            'anon.type.birthdate': 'Geboortedatums', 'anon.type.custom': 'Zelf toegevoegd',
+            'anon.ph.person': 'PERSOON', 'anon.ph.email': 'E-MAIL', 'anon.ph.phone': 'TELEFOON', 'anon.ph.bsn': 'BSN',
+            'anon.ph.iban': 'REKENING', 'anon.ph.address': 'ADRES', 'anon.ph.birthdate': 'GEBOORTEDATUM', 'anon.ph.custom': 'WEGGELATEN',
 
             'drop.title': 'Sleep een .md-, Word- of PDF-bestand hierheen',
             'drop.text': 'Word-documenten (.docx) en PDF\'s worden omgezet naar Markdown, zodat AI ze makkelijk kan lezen.<br>Dat gebeurt in je eigen browser: het document wordt nergens naartoe gestuurd.',
@@ -150,6 +186,41 @@ function hallo() {
             'link.noReply': 'The Informatiemanagement tool is not responding. Is the tab you came from still open?',
             'link.waiting': 'Waiting for the document from the Informatiemanagement tool…',
 
+            'toolbar.unsaved': 'Not saved',
+
+            'dialog.cancel': 'Cancel',
+            'discard.title': 'Changes not saved',
+            'discard.text': '"{name}" has not been saved yet. If you continue, you lose the changes.',
+            'discard.stay': 'Back to the document',
+            'discard.go': 'Continue without saving',
+
+            'anon.button': 'Anonymise',
+            'anon.buttonTitle': 'Find personal data and replace it, for example before you paste the text into an AI chat',
+            'anon.title': 'Anonymise',
+            'anon.intro': 'The highlighted data will be replaced. Check the text yourself: automatic detection always misses something, names in particular. Select a missed word in the text to add it.',
+            'anon.addPlaceholder': 'Add a word or name yourself',
+            'anon.add': 'Add',
+            'anon.previewLabel': 'Text with the detected data highlighted',
+            'anon.empty': 'Nothing found. Please check the text anyway and add what needs to go.',
+            'anon.count': '{on} of {all} items will be replaced',
+            'anon.also': 'also: {variants}',
+            'anon.times': '{n}×',
+            'anon.remove': 'Remove from the list',
+            'anon.termMissing': '"{term}" is not in the text.',
+            'anon.termTaken': '"{term}" is already in the list.',
+            'anon.copy': 'Copy anonymised',
+            'anon.copied': 'Anonymised text copied. Your document has not changed.',
+            'anon.open': 'Open as copy',
+            'anon.openTitle': 'Open the anonymised text as a new document. The original stays as it is.',
+            'anon.opened': 'This is an anonymised copy, without images. The original has not changed.',
+            'anon.suffix': 'anonymous',
+            'anon.copyHint': 'Copied. Note: it may contain personal data ({n}). Remove it with Anonymise.',
+            'anon.type.person': 'Names', 'anon.type.email': 'Email addresses', 'anon.type.phone': 'Phone numbers',
+            'anon.type.bsn': 'Citizen service numbers (BSN)', 'anon.type.iban': 'Bank accounts', 'anon.type.address': 'Addresses',
+            'anon.type.birthdate': 'Dates of birth', 'anon.type.custom': 'Added by you',
+            'anon.ph.person': 'PERSON', 'anon.ph.email': 'EMAIL', 'anon.ph.phone': 'PHONE', 'anon.ph.bsn': 'BSN',
+            'anon.ph.iban': 'ACCOUNT', 'anon.ph.address': 'ADDRESS', 'anon.ph.birthdate': 'DATE OF BIRTH', 'anon.ph.custom': 'REMOVED',
+
             'drop.title': 'Drop a .md, Word or PDF file here',
             'drop.text': 'Word documents (.docx) and PDFs are converted to Markdown, so AI can read them easily.<br>This happens in your own browser: the document is never sent anywhere.',
             'editor.placeholder': 'Start typing... Use Markdown syntax for formatting.',
@@ -239,6 +310,7 @@ function hello() {
         root.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
         root.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
         root.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); });
+        root.querySelectorAll('[data-i18n-label]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nLabel)); });
         root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
     }
 

@@ -9,12 +9,13 @@ Lees en schrijf Markdown met live preview, en zet Word-documenten en PDF's om na
 - 📄 **Word of PDF importeren**: zet `.docx`-documenten en PDF's om naar nette Markdown
 - 🖼️ **Afbeeldingen meenemen** (optioneel): bewaar de afbeeldingen uit Word in het `.md`-bestand
 - 📋 **Kopiëren voor AI**: kopieer de Markdown met één klik om in een AI-chat te plakken
+- 🕶️ **Anonimiseren**: zoek namen, e-mailadressen, telefoonnummers, BSN's, rekeningnummers en adressen, en vervang ze voordat je de tekst deelt
 - ✍️ **Live editor**: schrijf Markdown en zie direct het resultaat
 - 👁️ **Weergaven**: naast elkaar, alleen editor of alleen voorbeeld
 - 🌓 **Donkere modus** en 🇳🇱/🇬🇧 **Nederlands en Engels**
 - 💻 **Syntax highlighting** voor codeblokken
 - 📚 **Recent geopend** en 🎯 **slepen en neerzetten**
-- 💾 **Opslaan** met één klik of met Cmd+S
+- 💾 **Opslaan** met één klik of met Cmd+S, met een waarschuwing als je iets zou kwijtraken
 
 ## Gebruik
 
@@ -59,6 +60,18 @@ Vink **Afbeeldingen meenemen** aan om de afbeeldingen uit een Word-document te b
 - **Opslaan** bewaart ze wel.
 - Afbeeldingsformaten die een browser niet kan tonen (zoals EMF uit oudere Word-documenten) worden altijd een beschrijving.
 
+### Persoonsgegevens weghalen (anonimiseren)
+
+1. Klik op **Anonimiseren**. De app zoekt namen, e-mailadressen, telefoonnummers, BSN's, rekeningnummers, adressen en geboortedatums.
+2. Kijk de tekst na. Alles wat geel is, wordt vervangen. Vink uit wat mag blijven staan. Mist er iets, selecteer het dan in de tekst en klik op **Toevoegen**.
+3. Kies **Kopieer geanonimiseerd** om de tekst in een AI-chat te plakken, of **Open als kopie** om er een nieuw bestand van te maken. Je eigen document verandert niet.
+
+- Dezelfde persoon krijgt overal dezelfde aanduiding, bijvoorbeeld `[PERSOON 1]`. Ook als later alleen de achternaam staat. Zo blijft de tekst te volgen.
+- **Automatisch herkennen mist altijd iets**, vooral namen. Let ook op gegevens die samen naar iemand wijzen, zoals een functie met een afdeling. Je blijft dus zelf verantwoordelijk voor de controle.
+- Afbeeldingen gaan er altijd uit.
+- Kopieer je met de gewone knop **Kopiëren** en staan er mogelijk persoonsgegevens in, dan zie je een melding.
+- Gegevens weglakken in een PDF doe je in [PDF & Beeld Studio](https://github.com/mmulder82/pdf-beeld-studio).
+
 ### Privacy
 
 De omzetting gebeurt volledig in je eigen browser. Het document wordt nergens naartoe gestuurd, ook niet als de app op GitHub Pages draait. Ook de bibliotheken (voor Word mammoth en turndown, voor PDF pdf.js van Mozilla, en Marked en Highlight.js) staan in de app zelf, in de map `lib`. De app maakt dus geen verbinding met een andere server en werkt ook zonder internet. pdf.js leest de PDF in een aparte achtergrondtaak (web worker) van je browser.
@@ -79,6 +92,7 @@ Staat deze pagina op hetzelfde websiteadres als de [Informatiemanagement-tool](h
 - **Nieuw bestand**: begin met een voorbeelddocument.
 - **Open MD-bestand**, of sleep een `.md`-bestand in het venster.
 - **Opslaan** (Cmd/Ctrl+S) schrijft terug naar het geopende bestand als je browser dat ondersteunt (Chrome, Edge). Anders wordt het bestand gedownload.
+- Is er iets niet opgeslagen, dan staat dat achter de bestandsnaam. Sluit je het tabblad of open je iets anders, dan vraagt de app het eerst.
 
 ### Sneltoetsen
 
@@ -122,9 +136,17 @@ De app bestaat alleen uit statische bestanden en draait dus direct op GitHub Pag
 | `app.js` | Editor, preview, bestanden, kopiëren, opslaan |
 | `word-import.js` | Word → Markdown, inclusief opschoning voor AI |
 | `pdf-import.js` | PDF → Markdown: getagde PDF's via de labels, andere via de opmaak |
+| `anonymize.js` | Persoonsgegevens herkennen en vervangen |
+| `anonymize-ui.js` | Het venster Anonimiseren |
 | `i18n.js` | Alle teksten in het Nederlands en Engels |
 | `styles.css` | Opmaak, licht en donker |
 | `lib/` | Meegeleverde bibliotheken (zie `lib/VERSIES.md`) |
+
+## Testen
+
+De tests staan in `tests/` en draaien bij elke wijziging vanzelf op GitHub. Zelf draaien (met Node.js en Playwright): `node --test "tests/*.test.cjs"`.
+
+Verhoog bij een nieuwe versie het nummer achter `?v=` in `index.html`. Browsers halen dan meteen de nieuwe bestanden op.
 
 ## Licentie
 

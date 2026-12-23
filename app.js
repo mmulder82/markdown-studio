@@ -181,14 +181,55 @@ function renderMarkdown(markdown, fileName) {
     });
 }
 
+// Niet-opgeslagen werk. savedContent is de tekst zoals die het laatst is geopend of opgeslagen;
+// null = nog nergens opgeslagen (net omgezet uit Word of PDF, of een geanonimiseerde kopie).
+let savedContent = '';
+const unsavedBadge = document.getElementById('unsaved');
+
+function hasUnsavedWork() {
+    return toolbar.style.display !== 'none' && markdownEditor.value !== savedContent;
+}
+
+function updateUnsaved() {
+    unsavedBadge.hidden = !hasUnsavedWork();
+}
+
+function markSaved(text) {
+    savedContent = text;
+    updateUnsaved();
+}
+
+// Vraag of niet-opgeslagen werk weg mag. Geeft true als er niets te verliezen is of als het mag.
+const discardDialog = document.getElementById('discard-dialog');
+function mayDiscard() {
+    if (!hasUnsavedWork()) return Promise.resolve(true);
+    if (discardDialog.open) return Promise.resolve(false);
+    document.getElementById('discard-text').textContent = t('discard.text', { name: currentFileName });
+    discardDialog.returnValue = '';
+    discardDialog.showModal();
+    return new Promise((resolve) => {
+        discardDialog.addEventListener('close', () => resolve(discardDialog.returnValue === 'ok'), { once: true });
+    });
+}
+document.getElementById('discard-ok').addEventListener('click', () => discardDialog.close('ok'));
+document.getElementById('discard-cancel').addEventListener('click', () => discardDialog.close(''));
+
+// Tabblad sluiten of verversen: de browser toont dan zijn eigen vraag
+window.addEventListener('beforeunload', (e) => {
+    if (!hasUnsavedWork()) return;
+    e.preventDefault();
+    e.returnValue = '';
+});
+
 // Editor management
-function showEditor(markdown = '', fileName = t('file.untitled')) {
+function showEditor(markdown = '', fileName = t('file.untitled'), { saved = true } = {}) {
     dropZone.style.display = 'none';
     toolbar.style.display = 'flex';
     editorContainer.style.display = 'flex';
 
     markdownEditor.value = markdown;
     currentContent = markdown;
+    markSaved(saved ? markdownEditor.value : null); // het tekstvak zet regeleinden om, dus daarmee vergelijken
     currentFileName = fileName;
     fileNameDisplay.textContent = fileName;
     document.title = `${fileName} – ${t('app.name')}`;
@@ -311,7 +352,7 @@ async function importWordFile(file) {
         const mdName = file.name.replace(/\.docx?$/i, '') + '.md';
 
         currentFileHandle = null; // opslaan = downloaden als nieuw .md-bestand
-        showEditor(markdown, mdName);
+        showEditor(markdown, mdName, { saved: false });
         addToRecentFiles(file.name, mdName);
 
         const textLength = WordImport.stripEmbeddedImages(markdown, t('word.imageLabel')).length;
@@ -348,7 +389,7 @@ async function importPdfFile(file) {
         const mdName = file.name.replace(/\.pdf$/i, '') + '.md';
 
         currentFileHandle = null; // opslaan = downloaden als nieuw .md-bestand
-        showEditor(markdown, mdName);
+        showEditor(markdown, mdName, { saved: false });
         addToRecentFiles(file.name, mdName);
 
         const chars = markdown.length.toLocaleString(I18n.locale);
@@ -383,7 +424,8 @@ function isMarkdownFile(file) {
     return /\.(md|markdown)$/i.test(file.name);
 }
 
-function handleFile(file) {
+async function handleFile(file) {
+    if ((isWordFile(file) || isPdfFile(file) || isMarkdownFile(file)) && !(await mayDiscard())) return;
     if (isWordFile(file) || isPdfFile(file)) {
         importDocument(file);
         return;
@@ -397,6 +439,7 @@ function handleFile(file) {
 
     reader.onload = (e) => {
         const markdown = e.target.result;
+        currentFileHandle = null; // anders schrijft Opslaan over het bestand dat hiervoor open was
         showEditor(markdown, file.name);
 
         // Store file info
@@ -416,9 +459,11 @@ async function saveFile() {
     // If we have a file handle and API is supported, save to the same file
     if (supportsFileSystemAccess && currentFileHandle) {
         try {
+            const text = markdownEditor.value;
             const writable = await currentFileHandle.createWritable();
-            await writable.write(currentContent);
+            await writable.write(text);
             await writable.close();
+            markSaved(text);
 
             // Show success feedback
             showSaveSuccess();
@@ -433,7 +478,8 @@ async function saveFile() {
     }
 
     // Fallback: download as new file
-    const blob = new Blob([currentContent], { type: 'text/markdown' });
+    const text = markdownEditor.value;
+    const blob = new Blob([text], { type: 'text/markdown' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -442,6 +488,7 @@ async function saveFile() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+    markSaved(text);
 
     // Add to recent files
     addToRecentFiles(currentFileName, currentFileName);
@@ -478,6 +525,7 @@ async function openFileWithPicker() {
 
         const file = await fileHandle.getFile();
         const content = await file.text();
+        if (!(await mayDiscard())) return;
 
         // Store the file handle for later saving
         currentFileHandle = fileHandle;
@@ -494,7 +542,8 @@ async function openFileWithPicker() {
 }
 
 // Event listeners
-newFileBtn.addEventListener('click', () => {
+newFileBtn.addEventListener('click', async () => {
+    if (!(await mayDiscard())) return;
     // Clear file handle for new file
     currentFileHandle = null;
 
@@ -510,6 +559,7 @@ fileInput.addEventListener('change', (e) => {
     if (file) {
         handleFile(file);
     }
+    fileInput.value = ''; // zelfde bestand later opnieuw kunnen kiezen
 });
 
 saveFileBtn.addEventListener('click', () => {
@@ -523,7 +573,7 @@ importWordBtn.addEventListener('click', () => {
 wordInput.addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (file) {
-        importDocument(file);
+        handleFile(file);
     }
     wordInput.value = ''; // zelfde bestand later opnieuw kunnen kiezen
 });
@@ -542,21 +592,28 @@ function copyWithFallback(text) {
     document.body.removeChild(area);
 }
 
+async function copyText(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch (err) {
+        copyWithFallback(text); // browsers zonder Clipboard API
+    }
+}
+
 copyMarkdownBtn.addEventListener('click', async () => {
     let text = markdownEditor.value;
     const withoutImages = WordImport.hasEmbeddedImages(text);
     if (withoutImages) {
         text = WordImport.stripEmbeddedImages(text, t('word.imageLabel'));
     }
-    try {
-        await navigator.clipboard.writeText(text);
-    } catch (err) {
-        copyWithFallback(text); // browsers zonder Clipboard API
-    }
+    await copyText(text);
     const label = copyMarkdownBtn.querySelector('span');
     label.textContent = t('toolbar.copied');
     setTimeout(() => { label.textContent = t('toolbar.copy'); }, 1500);
-    if (withoutImages) {
+    const found = Anonymize.analyze(Anonymize.prepare(text)).length;
+    if (found) {
+        showToast(t('anon.copyHint', { n: found }), { duration: 7000 });
+    } else if (withoutImages) {
         showToast(t('copy.withoutImages'), { duration: 5000 });
     }
 });
@@ -583,6 +640,7 @@ document.addEventListener('languagechange', () => {
 // Live preview (bij grote documenten, bijv. met ingebedde afbeeldingen, iets vertraagd)
 let previewTimer = null;
 markdownEditor.addEventListener('input', () => {
+    updateUnsaved();
     clearTimeout(previewTimer);
     if (markdownEditor.value.length > 200000) {
         previewTimer = setTimeout(updatePreview, 300);
@@ -674,6 +732,7 @@ function initTrackerLink() {
             returnBackBtn.disabled = false;
             setReturnLabel();
             if (d.ok) {
+                markSaved(linkSession.sent);
                 const key = d.vervangen ? 'link.saved' : 'link.done';
                 showToast(t(key, { name: d.bestandsnaam || currentFileName }), { duration: 3000 });
                 // Terug naar de Informatiemanagement-tool: tabblad naar voren halen (de browser staat dat
@@ -716,7 +775,8 @@ returnBackBtn.addEventListener('click', () => {
         showToast(t('link.noReply'), { error: true, duration: 7000 });
         return;
     }
-    const bytes = new TextEncoder().encode(currentContent).buffer;
+    linkSession.sent = markdownEditor.value;
+    const bytes = new TextEncoder().encode(linkSession.sent).buffer;
     returnBackBtn.disabled = true;
     returnBackLabel.textContent = t('link.sending');
     window.opener.postMessage(
