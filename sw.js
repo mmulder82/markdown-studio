@@ -14,6 +14,7 @@ const BESTANDEN = [
   'icons/app-192.png',
   'icons/app-512.png',
   'icons/app-maskable-512.png',
+  'lib/docx/docx.iife.js',
   'lib/highlightjs/highlight.min.js',
   'lib/highlightjs/styles/github-dark.min.css',
   'lib/highlightjs/styles/github.min.css',
@@ -25,6 +26,7 @@ const BESTANDEN = [
   'manifest.webmanifest',
   'pdf-import.js',
   'styles.css',
+  'word-export.js',
   'word-import.js',
 ];
 

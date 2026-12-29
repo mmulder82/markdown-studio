@@ -6,6 +6,7 @@ Read and write Markdown with a live preview, and convert Word documents and PDFs
 
 ## Features
 
+- 📝 **To Word or PDF**: save a copy as `.docx` or print the document as a PDF
 - 📄 **Import Word or PDF**: convert `.docx` documents and PDFs into clean Markdown
 - 🖼️ **Include images** (optional): keep the images from Word in the `.md` file
 - 📋 **Copy for AI**: copy the Markdown in one click to paste into an AI chat
@@ -48,7 +49,7 @@ For every PDF:
 - Links stay links; words hyphenated at the end of a line are joined again.
 - Text in two columns is read in the right order.
 - Images become `*[image: description]*` when the PDF has a description. The images themselves are not kept, not even with *Include images*.
-- A scanned PDF without real text cannot be converted: that needs text recognition (OCR). If you scan yourself, choose *searchable PDF* in your scanner or PDF software.
+- A scanned PDF without real text cannot be converted: that needs text recognition (OCR). Open the PDF in [PDF & Beeld Studio](https://github.com/mmulder82/pdf-beeld-studio) first, click **Herken tekst** (recognise text) and save it. Markdown Studio can then convert it.
 - Save a password-protected PDF without the password first.
 
 ### Include images
@@ -91,7 +92,10 @@ When this page is served from the same web address as the [Informatiemanagement 
 - **New file**: start with an example document.
 - **Open MD file**, or drop a `.md` file into the window.
 - **Save** (Cmd/Ctrl+S) writes back to the opened file, also when you dropped it in the window. For a new file you first choose a folder and name. This works in Chrome and Edge; Safari and Firefox download the file.
-- **Save as…** (Cmd/Ctrl+Shift+S) creates a new file.
+- **Save as…** offers three choices:
+  - **Markdown file** (Cmd/Ctrl+Shift+S): a new `.md` file, in which you keep working.
+  - **Word document**: a copy as `.docx`, with real heading styles, lists, tables and footnotes. Images embedded in the document are included; for images on the internet only the description is added.
+  - **Print or PDF**: just the document, black on white. Choose *Save as PDF* in the print dialog to get a PDF.
 - If saving fails, or someone else changed the file in the meantime, the app tells you and you decide what happens.
 - **Recently opened**: click a file to open it again (Chrome and Edge). The browser only remembers where the file is, not what is in it.
 - Images from the internet are only loaded after a click. Links open in a separate window.
@@ -141,6 +145,7 @@ After installing in Edge or Chrome you can right-click a `.md`, `.docx` or `.pdf
 | `index.html` | The page |
 | `app.js` | Editor, preview, files, copy, save |
 | `word-import.js` | Word → Markdown, including clean-up for AI |
+| `word-export.js` | Markdown → Word (`.docx`) |
 | `pdf-import.js` | PDF → Markdown: tagged PDFs via their tags, others via the layout |
 | `anonymize.js` | Detecting and replacing personal data |
 | `anonymize-ui.js` | The Anonymise window |
