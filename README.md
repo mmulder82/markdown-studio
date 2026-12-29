@@ -15,7 +15,7 @@ Lees en schrijf Markdown met live preview, en zet Word-documenten en PDF's om na
 - 🌓 **Donkere modus** en 🇳🇱/🇬🇧 **Nederlands en Engels**
 - 💻 **Syntax highlighting** voor codeblokken
 - 📚 **Recent geopend** en 🎯 **slepen en neerzetten**
-- 💾 **Opslaan** met één klik of met Cmd+S, met een waarschuwing als je iets zou kwijtraken
+- 💾 **Opslaan** in je eigen bestand met één klik of met Cmd+S, met een waarschuwing als je iets zou kwijtraken
 
 ## Gebruik
 
@@ -91,7 +91,11 @@ Staat deze pagina op hetzelfde websiteadres als de [Informatiemanagement-tool](h
 
 - **Nieuw bestand**: begin met een voorbeelddocument.
 - **Open MD-bestand**, of sleep een `.md`-bestand in het venster.
-- **Opslaan** (Cmd/Ctrl+S) schrijft terug naar het geopende bestand als je browser dat ondersteunt (Chrome, Edge). Anders wordt het bestand gedownload.
+- **Opslaan** (Cmd/Ctrl+S) schrijft terug naar het geopende bestand, ook als je het in het venster hebt gesleept. Bij een nieuw bestand kies je eerst map en naam. Dit werkt in Chrome en Edge; in Safari en Firefox wordt het bestand gedownload.
+- **Opslaan als…** (Cmd/Ctrl+Shift+S) maakt een nieuw bestand.
+- Lukt opslaan niet, of is het bestand intussen door iemand anders gewijzigd, dan meldt de app dat en kies je zelf wat er gebeurt.
+- **Recent geopend**: klik op een bestand om het weer te openen (Chrome en Edge). De browser onthoudt alleen waar het bestand staat, niet wat erin staat.
+- Afbeeldingen van internet worden pas opgehaald als je daarop klikt. Links openen in een apart venster.
 - Is er iets niet opgeslagen, dan staat dat achter de bestandsnaam. Sluit je het tabblad of open je iets anders, dan vraagt de app het eerst.
 
 ### Sneltoetsen
@@ -99,11 +103,12 @@ Staat deze pagina op hetzelfde websiteadres als de [Informatiemanagement-tool](h
 | Toets | Actie |
 | --- | --- |
 | Cmd/Ctrl + S | Opslaan |
+| Cmd/Ctrl + Shift + S | Opslaan als nieuw bestand |
 | Cmd/Ctrl + E | Weergave wisselen (naast elkaar → editor → voorbeeld) |
 
 ### Taal
 
-De app kiest automatisch de taal van je browser (Nederlands of Engels). Met de knop **EN**/**NL** naast de titel wissel je zelf. Je keuze wordt onthouden, net als de donkere modus en de optie voor afbeeldingen.
+De app kiest automatisch de taal van je browser (Nederlands of Engels). Met de knop **EN**/**NL** naast de titel wissel je zelf. Je keuze wordt onthouden, net als de optie voor afbeeldingen. De donkere weergave volgt je computer, totdat je zelf iets anders kiest.
 
 ## Publiceren op GitHub Pages
 
