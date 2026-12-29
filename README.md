@@ -6,6 +6,7 @@ Lees en schrijf Markdown met live preview, en zet Word-documenten en PDF's om na
 
 ## Functies
 
+- 📝 **Naar Word of PDF**: bewaar een kopie als `.docx` of druk het document af als PDF
 - 📄 **Word of PDF importeren**: zet `.docx`-documenten en PDF's om naar nette Markdown
 - 🖼️ **Afbeeldingen meenemen** (optioneel): bewaar de afbeeldingen uit Word in het `.md`-bestand
 - 📋 **Kopiëren voor AI**: kopieer de Markdown met één klik om in een AI-chat te plakken
@@ -48,7 +49,7 @@ Verder bij elke PDF:
 - Links blijven links; afgebroken woorden aan het eind van een regel worden weer heel.
 - Tekst in twee kolommen wordt in de goede volgorde gelezen.
 - Afbeeldingen worden `*[afbeelding: beschrijving]*` als de PDF een beschrijving heeft. De afbeeldingen zelf gaan niet mee, ook niet met *Afbeeldingen meenemen*.
-- Een gescande PDF zonder echte tekst kan niet worden omgezet: daarvoor is tekstherkenning (OCR) nodig. Scant je zelf, kies dan in je scanner of PDF-programma voor *doorzoekbare PDF*.
+- Een gescande PDF zonder echte tekst kan niet worden omgezet: daarvoor is tekstherkenning (OCR) nodig. Open de PDF daarvoor eerst in [PDF & Beeld Studio](https://github.com/mmulder82/pdf-beeld-studio), klik op **Herken tekst** en bewaar hem. Daarna kan Markdown Studio hem omzetten.
 - Een PDF met een wachtwoord moet je eerst zonder wachtwoord opslaan.
 
 ### Afbeeldingen meenemen
@@ -92,7 +93,10 @@ Staat deze pagina op hetzelfde websiteadres als de [Informatiemanagement-tool](h
 - **Nieuw bestand**: begin met een voorbeelddocument.
 - **Open MD-bestand**, of sleep een `.md`-bestand in het venster.
 - **Opslaan** (Cmd/Ctrl+S) schrijft terug naar het geopende bestand, ook als je het in het venster hebt gesleept. Bij een nieuw bestand kies je eerst map en naam. Dit werkt in Chrome en Edge; in Safari en Firefox wordt het bestand gedownload.
-- **Opslaan als…** (Cmd/Ctrl+Shift+S) maakt een nieuw bestand.
+- **Opslaan als…** geeft drie keuzes:
+  - **Markdown-bestand** (Cmd/Ctrl+Shift+S): een nieuw `.md`-bestand, waarin je verder werkt.
+  - **Word-document**: een kopie als `.docx`, met echte kopstijlen, lijsten, tabellen en voetnoten. Afbeeldingen die in het document zelf zitten gaan mee; van afbeeldingen op internet komt alleen de omschrijving in het document.
+  - **Afdrukken of PDF**: alleen het document, zwart op wit. Kies in het afdrukvenster *Opslaan als PDF* voor een PDF.
 - Lukt opslaan niet, of is het bestand intussen door iemand anders gewijzigd, dan meldt de app dat en kies je zelf wat er gebeurt.
 - **Recent geopend**: klik op een bestand om het weer te openen (Chrome en Edge). De browser onthoudt alleen waar het bestand staat, niet wat erin staat.
 - Afbeeldingen van internet worden pas opgehaald als je daarop klikt. Links openen in een apart venster.
@@ -145,6 +149,7 @@ Na het installeren in Edge of Chrome:
 | `index.html` | De pagina |
 | `app.js` | Editor, preview, bestanden, kopiëren, opslaan |
 | `word-import.js` | Word → Markdown, inclusief opschoning voor AI |
+| `word-export.js` | Markdown → Word (`.docx`) |
 | `pdf-import.js` | PDF → Markdown: getagde PDF's via de labels, andere via de opmaak |
 | `anonymize.js` | Persoonsgegevens herkennen en vervangen |
 | `anonymize-ui.js` | Het venster Anonimiseren |

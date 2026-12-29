@@ -539,6 +539,17 @@ async function saveFile() {
     return true;
 }
 
+function download(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
 // Opslaan als nieuw bestand. Browsers zonder bestandstoegang (Safari, Firefox) downloaden het.
 async function saveFileAs() {
     const text = markdownEditor.value;
@@ -561,14 +572,7 @@ async function saveFileAs() {
             return false;
         }
     }
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = currentFileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    download(new Blob([text], { type: 'text/markdown' }), currentFileName);
     markSaved(text);
     showToast(t('save.downloaded', { name: currentFileName }), { duration: 5000 });
     return true;
@@ -623,10 +627,65 @@ saveFileBtn.addEventListener('click', () => {
     saveFile();
 });
 
-saveAsBtn.hidden = typeof window.showSaveFilePicker !== 'function';
-saveAsBtn.addEventListener('click', () => {
-    saveFileAs();
+// Menu "Opslaan als…": Markdown, Word of afdrukken
+const saveMenu = document.getElementById('save-menu');
+function toggleSaveMenu(open) {
+    saveMenu.hidden = !open;
+    saveAsBtn.setAttribute('aria-expanded', String(open));
+    if (open) saveMenu.querySelector('button').focus();
+}
+saveAsBtn.addEventListener('click', () => toggleSaveMenu(saveMenu.hidden));
+document.addEventListener('pointerdown', (e) => {
+    if (!saveMenu.hidden && !e.target.closest('.menu-wrap')) toggleSaveMenu(false);
 });
+saveMenu.addEventListener('keydown', (e) => {
+    const items = [...saveMenu.querySelectorAll('button')];
+    const i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') items[(i + 1) % items.length].focus();
+    else if (e.key === 'ArrowUp') items[(i + items.length - 1) % items.length].focus();
+    else if (e.key === 'Escape') { toggleSaveMenu(false); saveAsBtn.focus(); }
+    else if (e.key === 'Tab') { toggleSaveMenu(false); return; }
+    else return;
+    e.preventDefault();
+});
+document.getElementById('save-as-md').addEventListener('click', () => { toggleSaveMenu(false); saveFileAs(); });
+document.getElementById('save-as-word').addEventListener('click', () => { toggleSaveMenu(false); exportWord(); });
+document.getElementById('save-as-print').addEventListener('click', () => { toggleSaveMenu(false); window.print(); });
+
+// Bij het afdrukken krijgt een PDF de naam van het document, zonder de naam van de app
+const baseName = () => currentFileName.replace(/\.(md|markdown)$/i, '');
+let titleBeforePrint = '';
+window.addEventListener('beforeprint', () => {
+    updatePreview();
+    titleBeforePrint = document.title;
+    if (toolbar.style.display !== 'none') document.title = baseName();
+});
+window.addEventListener('afterprint', () => { document.title = titleBeforePrint; });
+
+// Een kopie als Word-document. Het Markdown-bestand blijft het document waar je in werkt.
+async function exportWord() {
+    const name = `${baseName()}.docx`;
+    try {
+        const blob = await WordExport.build(markdownEditor.value, { title: baseName(), language: I18n.locale, labels: { image: t('word.imageLabel') } });
+        if (typeof window.showSaveFilePicker === 'function') {
+            const handle = await window.showSaveFilePicker({
+                suggestedName: name,
+                types: [{ description: t('saveAs.word'), accept: { 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'] } }],
+            });
+            const writable = await handle.createWritable();
+            await writable.write(blob);
+            await writable.close();
+            showToast(t('saveAs.done', { name: handle.name }), { duration: 5000 });
+        } else {
+            download(blob, name);
+            showToast(t('save.downloaded', { name }), { duration: 5000 });
+        }
+    } catch (err) {
+        if (err.name === 'AbortError') return;
+        console.error(err);
+        showToast(t('saveAs.wordFailed'), { error: true, duration: 7000 });
+    }
+}
 
 importWordBtn.addEventListener('click', () => {
     pickFile([{

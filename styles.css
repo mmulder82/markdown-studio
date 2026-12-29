@@ -840,3 +840,79 @@ body {
     color: var(--text-secondary);
     font-size: 13px;
 }
+
+/* Menu "Opslaan als…" */
+.menu-wrap { position: relative; }
+
+.toolbar-button .chevron { width: 14px; height: 14px; margin-right: -4px; }
+
+.menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 20;
+    min-width: 200px;
+    padding: 6px;
+    border-radius: 14px;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 12px 34px var(--shadow);
+}
+
+.menu button {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 10px;
+    background: none;
+    color: var(--text-primary);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.menu button:hover, .menu button:focus-visible { background-color: var(--bg-tertiary); }
+
+/* Afdrukken: alleen het document, altijd zwart op wit */
+@media print {
+    @page { size: A4; margin: 20mm; }
+
+    body.light-mode, body.dark-mode {
+        color-scheme: light;
+        --bg-primary: #fff;
+        --bg-secondary: #f2f2f7;
+        --text-primary: #1d1d1f;
+        --text-secondary: #55555a;
+        --border-color: #bfc5cd;
+        --accent-color: #0f6cbd;
+        background: #fff;
+        transition: none;
+    }
+
+    .sidebar, .toolbar, .drop-zone, .editor-pane, .remote-bar, .toast, dialog { display: none !important; }
+
+    .container, .main-content, .editor-container, .preview-pane {
+        display: block !important;
+        width: auto !important;
+        height: auto;
+        padding: 0;
+        overflow: visible;
+        background: none;
+        box-shadow: none;
+    }
+
+    .markdown-content { max-width: none; padding: 0; font-size: 11pt; line-height: 1.55; }
+
+    .markdown-content h1:first-child, .markdown-content h2:first-child { margin-top: 0; }
+
+    .markdown-content h1, .markdown-content h2, .markdown-content h3, .markdown-content h4 { break-after: avoid; }
+
+    .markdown-content tr, .markdown-content img, .markdown-content li { break-inside: avoid; }
+
+    .markdown-content thead { display: table-header-group; }
+
+    .markdown-content pre { white-space: pre-wrap; }
+
+    .markdown-content pre code, .markdown-content pre code * { color: #1d1d1f !important; background: none !important; }
+}
