@@ -90,7 +90,11 @@ When this page is served from the same web address as the [Informatiemanagement 
 
 - **New file**: start with an example document.
 - **Open MD file**, or drop a `.md` file into the window.
-- **Save** (Cmd/Ctrl+S) writes back to the opened file if your browser supports it (Chrome, Edge). Otherwise the file is downloaded.
+- **Save** (Cmd/Ctrl+S) writes back to the opened file, also when you dropped it in the window. For a new file you first choose a folder and name. This works in Chrome and Edge; Safari and Firefox download the file.
+- **Save as…** (Cmd/Ctrl+Shift+S) creates a new file.
+- If saving fails, or someone else changed the file in the meantime, the app tells you and you decide what happens.
+- **Recently opened**: click a file to open it again (Chrome and Edge). The browser only remembers where the file is, not what is in it.
+- Images from the internet are only loaded after a click. Links open in a separate window.
 - Unsaved work is shown next to the file name. The app asks before you close the tab or open something else.
 
 ### Keyboard shortcuts
@@ -98,11 +102,12 @@ When this page is served from the same web address as the [Informatiemanagement 
 | Key | Action |
 | --- | --- |
 | Cmd/Ctrl + S | Save |
+| Cmd/Ctrl + Shift + S | Save as a new file |
 | Cmd/Ctrl + E | Toggle view (split → editor → preview) |
 
 ### Language
 
-The app automatically picks your browser's language (Dutch or English). Use the **EN**/**NL** button next to the title to switch. Your choice is remembered, as are dark mode and the image option.
+The app automatically picks your browser's language (Dutch or English). Use the **EN**/**NL** button next to the title to switch. Your choice is remembered, as is the image option. Dark mode follows your computer until you choose otherwise.
 
 ## Publishing on GitHub Pages
 
@@ -115,10 +120,12 @@ The app consists of static files only, so it runs directly on GitHub Pages:
 
 > Never put Word documents or other confidential files in the repository: everything in it is public. The `.gitignore` blocks Office and PDF files by default.
 
-## As an app on your Mac
+## Install as an app
 
-- **Safari**: open the app and choose **File → Add to Dock**.
-- **Chrome**: open the app, click ⋮ → **Save and share → Install page as app**.
+- **Edge or Chrome**: open the app and click the install icon in the address bar. The app gets its own window and icon.
+- **Safari**: choose **File → Add to Dock**. Opening files from Finder is not supported there.
+
+After installing in Edge or Chrome you can right-click a `.md`, `.docx` or `.pdf` file and choose **Open with → Markdown Studio**. Each file gets its own window, and **Save** writes a `.md` back to the same file. The app also works offline; when you are online you always get the latest version. Only the app's own files are stored, never your documents.
 
 ## Technology
 

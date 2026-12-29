@@ -1,10 +1,8 @@
 // State management
 let currentFileHandle = null; // File System Access API handle
-let currentFilePath = null;
+let currentFileModified = null; // wijzigingstijd bij openen of opslaan, om te zien of een ander het bestand intussen wijzigde
 let currentFileName = t('file.untitled');
 let currentContent = '';
-let isEditMode = false;
-let recentFiles = JSON.parse(localStorage.getItem('recentFiles') || '[]');
 
 // Check if File System Access API is supported
 const supportsFileSystemAccess = 'showOpenFilePicker' in window;
@@ -33,6 +31,8 @@ const toast = document.getElementById('toast');
 const includeImagesCheckbox = document.getElementById('include-images');
 const langToggle = document.getElementById('lang-toggle');
 const saveLabel = document.getElementById('save-label');
+const saveAsBtn = document.getElementById('save-as');
+const remoteBar = document.getElementById('remote-bar');
 
 // View modes: 'split', 'editor', 'preview'
 let viewMode = 'split';
@@ -67,56 +67,66 @@ function isSafeUrl(href, { image = false } = {}) {
     if (image && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(url)) return true;
     return !/^[a-z][a-z0-9+.-]*:/i.test(url);                          // relatief zonder protocol
 }
+// Een afbeelding van internet verraadt aan die website dat je het document opent. Daarom pas na een klik.
+let allowRemoteImages = false;
+function isRemoteUrl(href) {
+    try {
+        const url = new URL(String(href || '').trim(), location.href);
+        return /^https?:$/.test(url.protocol) && url.origin !== location.origin;
+    } catch (e) { return false; }
+}
 marked.use({
     renderer: {
         html(html) { return escapeHtml(typeof html === 'object' ? html.text : html); },
         link(href, title, text) {
             if (!isSafeUrl(href)) return text;
             const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
-            return `<a href="${escapeHtml(href)}"${titleAttr} rel="noopener noreferrer">${text}</a>`;
+            const target = /^\s*#/.test(href) ? '' : ' target="_blank"'; // het document blijft in dit venster staan
+            return `<a href="${escapeHtml(href)}"${titleAttr}${target} rel="noopener noreferrer">${text}</a>`;
         },
         image(href, title, text) {
             if (!isSafeUrl(href, { image: true })) return escapeHtml(text || '');
+            if (!allowRemoteImages && isRemoteUrl(href)) {
+                return `<span class="remote-image">${escapeHtml(text || t('word.imageLabel'))}</span>`;
+            }
             const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
             return `<img src="${escapeHtml(href)}" alt="${escapeHtml(text || '')}"${titleAttr}>`;
         },
     },
 });
 
-// Theme management
-function initTheme() {
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    setTheme(savedTheme);
+// Weergave: volgt de computer, totdat je zelf iets anders kiest
+const THEME_KEY = 'mdstudio.theme';
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+function storedTheme() {
+    try {
+        const own = localStorage.getItem(THEME_KEY);
+        if (own) return own;
+        return localStorage.getItem('theme') === 'dark' ? 'dark' : null; // keuze uit een oudere versie
+    } catch (e) { return null; }
 }
 
-function setTheme(theme) {
-    const body = document.body;
-    const sunIcon = document.querySelector('.sun');
-    const moonIcon = document.querySelector('.moon');
-    const lightHighlight = document.getElementById('highlight-light');
-    const darkHighlight = document.getElementById('highlight-dark');
-
-    if (theme === 'dark') {
-        body.classList.remove('light-mode');
-        body.classList.add('dark-mode');
-        sunIcon.style.display = 'none';
-        moonIcon.style.display = 'block';
-        lightHighlight.disabled = true;
-        darkHighlight.disabled = false;
-    } else {
-        body.classList.remove('dark-mode');
-        body.classList.add('light-mode');
-        sunIcon.style.display = 'block';
-        moonIcon.style.display = 'none';
-        lightHighlight.disabled = false;
-        darkHighlight.disabled = true;
-    }
-    localStorage.setItem('theme', theme);
+function applyTheme() {
+    const dark = (storedTheme() || (systemDark.matches ? 'dark' : 'light')) === 'dark';
+    document.body.classList.toggle('dark-mode', dark);
+    document.body.classList.toggle('light-mode', !dark);
+    document.querySelector('.sun').style.display = dark ? 'none' : 'block';
+    document.querySelector('.moon').style.display = dark ? 'block' : 'none';
+    document.getElementById('highlight-light').disabled = dark;
+    document.getElementById('highlight-dark').disabled = !dark;
 }
+systemDark.addEventListener('change', applyTheme);
 
 themeToggle.addEventListener('click', () => {
-    const currentTheme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
-    setTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    const next = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+    try {
+        localStorage.removeItem('theme');
+        // Kies je wat de computer al heeft, dan volgt de app die weer
+        if (next === (systemDark.matches ? 'dark' : 'light')) localStorage.removeItem(THEME_KEY);
+        else localStorage.setItem(THEME_KEY, next);
+    } catch (e) { /* geen opslag beschikbaar */ }
+    applyTheme();
 });
 
 // View mode management
@@ -157,29 +167,16 @@ viewToggle.addEventListener('click', () => {
 
 // Markdown rendering
 function updatePreview() {
-    const markdown = markdownEditor.value;
-    currentContent = markdown;
-    const html = marked.parse(markdown);
-    content.innerHTML = html;
-
-    // Highlight code blocks
-    document.querySelectorAll('pre code').forEach((block) => {
-        hljs.highlightElement(block);
-    });
+    currentContent = markdownEditor.value;
+    content.innerHTML = marked.parse(currentContent);
+    remoteBar.hidden = !content.querySelector('.remote-image');
+    content.querySelectorAll('pre code').forEach((block) => hljs.highlightElement(block));
 }
 
-function renderMarkdown(markdown, fileName) {
-    const html = marked.parse(markdown);
-    content.innerHTML = html;
-
-    // Update page title
-    document.title = `${fileName} – ${t('app.name')}`;
-
-    // Highlight code blocks
-    document.querySelectorAll('pre code').forEach((block) => {
-        hljs.highlightElement(block);
-    });
-}
+document.getElementById('remote-show').addEventListener('click', () => {
+    allowRemoteImages = true; // alleen voor dit document
+    updatePreview();
+});
 
 // Niet-opgeslagen werk. savedContent is de tekst zoals die het laatst is geopend of opgeslagen;
 // null = nog nergens opgeslagen (net omgezet uit Word of PDF, of een geanonimiseerde kopie).
@@ -199,20 +196,28 @@ function markSaved(text) {
     updateUnsaved();
 }
 
-// Vraag of niet-opgeslagen werk weg mag. Geeft true als er niets te verliezen is of als het mag.
-const discardDialog = document.getElementById('discard-dialog');
-function mayDiscard() {
-    if (!hasUnsavedWork()) return Promise.resolve(true);
-    if (discardDialog.open) return Promise.resolve(false);
-    document.getElementById('discard-text').textContent = t('discard.text', { name: currentFileName });
-    discardDialog.returnValue = '';
-    discardDialog.showModal();
+// Eigen vraagvenster. Geeft true als de tweede knop (doorgaan) is gekozen.
+const askDialog = document.getElementById('discard-dialog');
+function ask({ title, text, stay, go }) {
+    if (askDialog.open) return Promise.resolve(false);
+    document.getElementById('discard-title').textContent = title;
+    document.getElementById('discard-text').textContent = text;
+    document.getElementById('discard-cancel').textContent = stay;
+    document.getElementById('discard-ok').textContent = go;
+    askDialog.returnValue = '';
+    askDialog.showModal();
     return new Promise((resolve) => {
-        discardDialog.addEventListener('close', () => resolve(discardDialog.returnValue === 'ok'), { once: true });
+        askDialog.addEventListener('close', () => resolve(askDialog.returnValue === 'ok'), { once: true });
     });
 }
-document.getElementById('discard-ok').addEventListener('click', () => discardDialog.close('ok'));
-document.getElementById('discard-cancel').addEventListener('click', () => discardDialog.close(''));
+document.getElementById('discard-ok').addEventListener('click', () => askDialog.close('ok'));
+document.getElementById('discard-cancel').addEventListener('click', () => askDialog.close(''));
+
+// Vraag of niet-opgeslagen werk weg mag. Geeft true als er niets te verliezen is of als het mag.
+function mayDiscard() {
+    if (!hasUnsavedWork()) return Promise.resolve(true);
+    return ask({ title: t('discard.title'), text: t('discard.text', { name: currentFileName }), stay: t('discard.stay'), go: t('discard.go') });
+}
 
 // Tabblad sluiten of verversen: de browser toont dan zijn eigen vraag
 window.addEventListener('beforeunload', (e) => {
@@ -227,6 +232,7 @@ function showEditor(markdown = '', fileName = t('file.untitled'), { saved = true
     toolbar.style.display = 'flex';
     editorContainer.style.display = 'flex';
 
+    allowRemoteImages = false;
     markdownEditor.value = markdown;
     currentContent = markdown;
     markSaved(saved ? markdownEditor.value : null); // het tekstvak zet regeleinden om, dus daarmee vergelijken
@@ -251,22 +257,73 @@ function hideEditor() {
     document.title = t('app.name');
 }
 
-// File handling
-function addToRecentFiles(filePath, fileName) {
-    // Remove if already exists
-    recentFiles = recentFiles.filter(f => f.path !== filePath);
+// Recent geopend. De browser bewaart een verwijzing naar het bestand (geen inhoud), zodat het met één klik
+// weer opent. Kan de browser dat niet (Safari, Firefox), dan opent een klik de bestandskiezer.
+const RECENT_MAX = 10;
+let recentFiles = [];
 
-    // Add to beginning
-    recentFiles.unshift({ path: filePath, name: fileName, date: new Date().toISOString() });
+function recentStore(mode, action) {
+    return new Promise((resolve, reject) => {
+        const open = indexedDB.open('markdown-studio', 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('recent', { keyPath: 'id' });
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+            const db = open.result;
+            const tx = db.transaction('recent', mode);
+            const request = action(tx.objectStore('recent'));
+            tx.oncomplete = () => { db.close(); resolve(request && request.result); };
+            tx.onabort = tx.onerror = () => { db.close(); reject(tx.error); };
+        };
+    });
+}
 
-    // Keep only last 10
-    recentFiles = recentFiles.slice(0, 10);
-
-    // Save to localStorage
-    localStorage.setItem('recentFiles', JSON.stringify(recentFiles));
-
-    // Update UI
+async function loadRecentFiles() {
+    try {
+        localStorage.removeItem('recentFiles'); // lijst uit een oudere versie, zonder verwijzingen
+        recentFiles = (await recentStore('readonly', (store) => store.getAll())).sort((a, b) => b.date.localeCompare(a.date));
+    } catch (e) { recentFiles = []; }
     renderRecentFiles();
+}
+
+async function sameFile(entry, name, handle) {
+    if (!entry.handle || !handle) return !entry.handle && !handle && entry.name === name;
+    try { return await entry.handle.isSameEntry(handle); } catch (e) { return false; }
+}
+
+// Alleen bestanden die echt op de computer staan; een bestand zonder verwijzing is niet terug te vinden.
+async function addToRecentFiles(name, handle = null) {
+    if (supportsFileSystemAccess && !handle) return;
+    const old = [];
+    for (const entry of recentFiles) if (await sameFile(entry, name, handle)) old.push(entry.id);
+    const entry = { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, name, date: new Date().toISOString(), handle };
+    try {
+        await recentStore('readwrite', (store) => {
+            old.forEach((id) => store.delete(id));
+            recentFiles.filter((f) => !old.includes(f.id)).slice(RECENT_MAX - 1).forEach((f) => store.delete(f.id));
+            return store.put(entry);
+        });
+    } catch (e) { console.error(e); }
+    await loadRecentFiles();
+}
+
+async function forgetRecentFile(id) {
+    try { await recentStore('readwrite', (store) => store.delete(id)); } catch (e) { console.error(e); }
+    await loadRecentFiles();
+}
+
+async function openRecentFile(entry) {
+    if (!entry.handle) { openFileBtn.click(); return; }
+    try {
+        if (entry.handle.requestPermission && await entry.handle.requestPermission({ mode: 'read' }) !== 'granted') {
+            showToast(t('recent.denied', { name: entry.name }), { error: true, duration: 6000 });
+            return;
+        }
+        await handleFile(await entry.handle.getFile(), entry.handle);
+    } catch (err) {
+        console.error(err);
+        if (err.name === 'NotFoundError') await forgetRecentFile(entry.id);
+        showToast(t(err.name === 'NotFoundError' ? 'recent.missing' : 'alert.readError', { name: entry.name }), { error: true, duration: 6000 });
+    }
 }
 
 function renderRecentFiles() {
@@ -280,9 +337,12 @@ function renderRecentFiles() {
         return;
     }
 
-    recentFiles.forEach(file => {
+    recentFiles.forEach((file) => {
         const li = document.createElement('li');
-        li.className = 'recent-file-item';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'recent-file-item';
+        button.title = file.name;
 
         const fileName = document.createElement('span');
         fileName.className = 'file-name';
@@ -292,14 +352,10 @@ function renderRecentFiles() {
         fileDate.className = 'file-date';
         fileDate.textContent = formatDate(file.date);
 
-        li.appendChild(fileName);
-        li.appendChild(fileDate);
-
-        li.addEventListener('click', () => {
-            alert(t('alert.recentReopen', { path: file.path }));
-        });
-
-        recentList.appendChild(li);
+        button.append(fileName, fileDate);
+        button.addEventListener('click', () => openRecentFile(file));
+        li.append(button);
+        recentList.append(li);
     });
 }
 
@@ -340,7 +396,7 @@ function formatSize(bytes) {
 
 // Word-document (.docx) omzetten naar Markdown en openen in de editor. Geeft true terug als het lukte.
 let isImporting = false;
-async function importWordFile(file) {
+async function importWordFile(file, handle = null) {
     if (isImporting) return false;
     isImporting = true;
     showToast(t('word.converting', { name: file.name }), { duration: 0 });
@@ -351,9 +407,9 @@ async function importWordFile(file) {
         });
         const mdName = file.name.replace(/\.docx?$/i, '') + '.md';
 
-        currentFileHandle = null; // opslaan = downloaden als nieuw .md-bestand
+        currentFileHandle = null; // opslaan maakt een nieuw .md-bestand
         showEditor(markdown, mdName, { saved: false });
-        addToRecentFiles(file.name, mdName);
+        addToRecentFiles(file.name, handle);
 
         const textLength = WordImport.stripEmbeddedImages(markdown, t('word.imageLabel')).length;
         const chars = textLength.toLocaleString(I18n.locale);
@@ -375,7 +431,7 @@ async function importWordFile(file) {
 }
 
 // PDF omzetten naar Markdown en openen in de editor. Geeft true terug als het lukte.
-async function importPdfFile(file) {
+async function importPdfFile(file, handle = null) {
     if (isImporting) return false;
     isImporting = true;
     showToast(t('word.converting', { name: file.name }), { duration: 0 });
@@ -388,9 +444,9 @@ async function importPdfFile(file) {
         });
         const mdName = file.name.replace(/\.pdf$/i, '') + '.md';
 
-        currentFileHandle = null; // opslaan = downloaden als nieuw .md-bestand
+        currentFileHandle = null; // opslaan maakt een nieuw .md-bestand
         showEditor(markdown, mdName, { saved: false });
-        addToRecentFiles(file.name, mdName);
+        addToRecentFiles(file.name, handle);
 
         const chars = markdown.length.toLocaleString(I18n.locale);
         let message = t(tagged ? 'pdf.convertedTagged' : 'pdf.converted', { chars, pages: pageCount });
@@ -416,71 +472,96 @@ function isPdfFile(file) {
 }
 
 // Word of PDF: de juiste omzetting kiezen
-function importDocument(file) {
-    return isPdfFile(file) ? importPdfFile(file) : importWordFile(file);
+function importDocument(file, handle = null) {
+    return isPdfFile(file) ? importPdfFile(file, handle) : importWordFile(file, handle);
 }
 
 function isMarkdownFile(file) {
     return /\.(md|markdown)$/i.test(file.name);
 }
 
-async function handleFile(file) {
-    if ((isWordFile(file) || isPdfFile(file) || isMarkdownFile(file)) && !(await mayDiscard())) return;
-    if (isWordFile(file) || isPdfFile(file)) {
-        importDocument(file);
+// Een bestand openen of omzetten. Met een handle schrijft Opslaan een .md terug naar hetzelfde bestand.
+async function handleFile(file, handle = null) {
+    if (!isWordFile(file) && !isPdfFile(file) && !isMarkdownFile(file)) {
+        showToast(t('alert.wrongType'), { error: true, duration: 6000 });
         return;
     }
+    if (!(await mayDiscard())) return;
     if (!isMarkdownFile(file)) {
-        alert(t('alert.wrongType'));
+        await importDocument(file, handle);
         return;
     }
-
-    const reader = new FileReader();
-
-    reader.onload = (e) => {
-        const markdown = e.target.result;
-        currentFileHandle = null; // anders schrijft Opslaan over het bestand dat hiervoor open was
-        showEditor(markdown, file.name);
-
-        // Store file info
-        currentFilePath = file.name;
-        addToRecentFiles(file.name, file.name);
-    };
-
-    reader.onerror = () => {
-        alert(t('alert.readError'));
-    };
-
-    reader.readAsText(file);
+    let markdown;
+    try {
+        markdown = await file.text();
+    } catch (err) {
+        console.error(err);
+        showToast(t('alert.readError'), { error: true, duration: 6000 });
+        return;
+    }
+    currentFileHandle = handle; // zonder handle nooit over het bestand schrijven dat hiervoor open was
+    currentFileModified = file.lastModified;
+    showEditor(markdown, file.name);
+    addToRecentFiles(file.name, handle);
 }
 
-// Save functionality with File System Access API
+const MD_TYPES = () => [{ description: t('picker.markdown'), accept: { 'text/markdown': ['.md', '.markdown'] } }];
+
+async function writeTo(handle, text) {
+    const writable = await handle.createWritable();
+    await writable.write(text);
+    await writable.close();
+    currentFileModified = (await handle.getFile()).lastModified;
+}
+
+// Opslaan in het geopende bestand. Is er nog geen bestand, dan kies je map en naam.
 async function saveFile() {
-    // If we have a file handle and API is supported, save to the same file
-    if (supportsFileSystemAccess && currentFileHandle) {
+    if (!currentFileHandle) return saveFileAs();
+    const handle = currentFileHandle;
+    const text = markdownEditor.value;
+    try {
+        let onDisk = null;
+        try { onDisk = (await handle.getFile()).lastModified; } catch (e) { if (e.name !== 'NotFoundError') throw e; }
+        if (onDisk !== null && currentFileModified !== null && onDisk !== currentFileModified) {
+            const overwrite = await ask({ title: t('changed.title'), text: t('changed.text', { name: currentFileName }), stay: t('dialog.cancel'), go: t('changed.go') });
+            if (!overwrite) return false;
+        }
+        await writeTo(handle, text);
+    } catch (err) {
+        // Niet gelukt: het document blijft op "niet opgeslagen" staan en je kiest zelf een andere plek
+        console.error('Error saving file:', err);
+        if (await ask({ title: t('saveFailed.title'), text: t('saveFailed.text', { name: currentFileName }), stay: t('dialog.cancel'), go: t('toolbar.saveAs') })) return saveFileAs();
+        return false;
+    }
+    if (handle === currentFileHandle) markSaved(text);
+    showSaveSuccess();
+    addToRecentFiles(currentFileName, handle);
+    return true;
+}
+
+// Opslaan als nieuw bestand. Browsers zonder bestandstoegang (Safari, Firefox) downloaden het.
+async function saveFileAs() {
+    const text = markdownEditor.value;
+    if (typeof window.showSaveFilePicker === 'function') {
         try {
-            const text = markdownEditor.value;
-            const writable = await currentFileHandle.createWritable();
-            await writable.write(text);
-            await writable.close();
+            const handle = await window.showSaveFilePicker({ suggestedName: currentFileName, types: MD_TYPES() });
+            await writeTo(handle, text);
+            currentFileHandle = handle;
+            currentFileName = handle.name;
+            fileNameDisplay.textContent = handle.name;
+            document.title = `${handle.name} – ${t('app.name')}`;
             markSaved(text);
-
-            // Show success feedback
             showSaveSuccess();
-
-            // Add to recent files
-            addToRecentFiles(currentFileName, currentFileName);
-            return;
+            addToRecentFiles(handle.name, handle);
+            return true;
         } catch (err) {
-            // If user cancels permission or error occurs, fall through to download
+            if (err.name === 'AbortError') return false;
             console.error('Error saving file:', err);
+            showToast(t('saveFailed.title'), { error: true, duration: 6000 });
+            return false;
         }
     }
-
-    // Fallback: download as new file
-    const text = markdownEditor.value;
-    const blob = new Blob([text], { type: 'text/markdown' });
-    const url = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = currentFileName;
@@ -489,9 +570,8 @@ async function saveFile() {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     markSaved(text);
-
-    // Add to recent files
-    addToRecentFiles(currentFileName, currentFileName);
+    showToast(t('save.downloaded', { name: currentFileName }), { duration: 5000 });
+    return true;
 }
 
 // Show save success feedback
@@ -502,56 +582,33 @@ function showSaveSuccess() {
     }, 2000);
 }
 
-// Open file with File System Access API
-async function openFileWithPicker() {
+// Bestand kiezen. Zonder File System Access API via het gewone keuzevenster van de browser.
+async function pickFile(types, fallbackInput) {
     if (!supportsFileSystemAccess) {
-        // Fallback to regular file input
-        fileInput.click();
+        fallbackInput.click();
         return;
     }
-
     try {
-        const [fileHandle] = await window.showOpenFilePicker({
-            types: [
-                {
-                    description: t('picker.markdown'),
-                    accept: {
-                        'text/markdown': ['.md', '.markdown']
-                    }
-                }
-            ],
-            multiple: false
-        });
-
-        const file = await fileHandle.getFile();
-        const content = await file.text();
-        if (!(await mayDiscard())) return;
-
-        // Store the file handle for later saving
-        currentFileHandle = fileHandle;
-        currentFileName = file.name;
-
-        showEditor(content, file.name);
-        addToRecentFiles(file.name, file.name);
+        const [handle] = await window.showOpenFilePicker({ types, multiple: false });
+        await handleFile(await handle.getFile(), handle);
     } catch (err) {
-        // User cancelled or error occurred
-        if (err.name !== 'AbortError') {
-            console.error('Error opening file:', err);
-        }
+        if (err.name === 'AbortError') return;
+        console.error('Error opening file:', err);
+        showToast(t('alert.readError'), { error: true, duration: 6000 });
     }
 }
 
 // Event listeners
 newFileBtn.addEventListener('click', async () => {
     if (!(await mayDiscard())) return;
-    // Clear file handle for new file
     currentFileHandle = null;
+    currentFileModified = null;
 
     showEditor(t('newDoc'), t('file.untitled'));
 });
 
 openFileBtn.addEventListener('click', () => {
-    openFileWithPicker();
+    pickFile(MD_TYPES(), fileInput);
 });
 
 fileInput.addEventListener('change', (e) => {
@@ -566,8 +623,19 @@ saveFileBtn.addEventListener('click', () => {
     saveFile();
 });
 
+saveAsBtn.hidden = typeof window.showSaveFilePicker !== 'function';
+saveAsBtn.addEventListener('click', () => {
+    saveFileAs();
+});
+
 importWordBtn.addEventListener('click', () => {
-    wordInput.click();
+    pickFile([{
+        description: t('picker.documents'),
+        accept: {
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+            'application/pdf': ['.pdf'],
+        },
+    }], wordInput);
 });
 
 wordInput.addEventListener('change', (e) => {
@@ -652,9 +720,11 @@ markdownEditor.addEventListener('input', () => {
 // Keyboard shortcuts
 document.addEventListener('keydown', (e) => {
     // Cmd/Ctrl + S to save
-    if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
+        if (document.querySelector('dialog[open]')) return;
         if (toolbar.style.display !== 'none') {
+            if (e.shiftKey) { saveFileAs(); return; }
             // Vanuit de Informatiemanagement-tool geopend: Cmd/Ctrl+S schrijft terug naar de tool
             if (linkSession && returnBackBtn.style.display !== 'none' && !returnBackBtn.disabled) returnBackBtn.click();
             else saveFile();
@@ -681,29 +751,26 @@ dropZone.addEventListener('dragleave', (e) => {
     dropZone.classList.remove('drag-over');
 });
 
-dropZone.addEventListener('drop', (e) => {
+// Slepen: de verwijzing naar het bestand moet meteen worden opgevraagd, daarna kan het niet meer
+async function handleDrop(e) {
     e.preventDefault();
-    e.stopPropagation(); // anders verwerkt de document-handler hieronder het bestand nog een keer
     dropZone.classList.remove('drag-over');
-
-    const file = e.dataTransfer.files[0];
-    if (file) {
-        handleFile(file);
+    const item = Array.from(e.dataTransfer.items || []).find((i) => i.kind === 'file');
+    const file = item ? item.getAsFile() : e.dataTransfer.files[0];
+    if (!file) return;
+    let handle = null;
+    if (item && supportsFileSystemAccess && typeof item.getAsFileSystemHandle === 'function') {
+        try { handle = await item.getAsFileSystemHandle(); } catch (err) { /* dan opslaan als nieuw bestand */ }
+        if (handle && handle.kind !== 'file') return;
     }
-});
+    handleFile(file, handle);
+}
 
-// Also allow dropping on the whole document
+// Overal in het venster neerzetten
 document.addEventListener('dragover', (e) => {
     e.preventDefault();
 });
-
-document.addEventListener('drop', (e) => {
-    e.preventDefault();
-    const file = e.dataTransfer.files[0];
-    if (file && (isMarkdownFile(file) || isWordFile(file) || isPdfFile(file))) {
-        handleFile(file);
-    }
-});
+document.addEventListener('drop', handleDrop);
 
 /* ---- Koppeling met de Informatiemanagement-tool ----
    De tracker opent deze pagina als <adres>/markdown-studio/#koppeling in een nieuw tabblad en stuurt
@@ -788,7 +855,26 @@ returnBackBtn.addEventListener('click', () => {
 // Initialize
 I18n.applyTranslations();
 document.title = t('app.name');
-initTheme();
-renderRecentFiles();
+applyTheme();
+loadRecentFiles();
 updateViewModeText();
 initTrackerLink();
+
+/* ---- Als losse app ----
+   Geïnstalleerd in Edge of Chrome kan de computer bestanden rechtstreeks met deze app openen
+   ("Open met"). Elk bestand krijgt een eigen venster. Opslaan schrijft een .md terug naar hetzelfde bestand. */
+if ('launchQueue' in window) {
+    window.launchQueue.setConsumer(async ({ files }) => {
+        const handle = files && files[0];
+        if (!handle) return;
+        try {
+            await handleFile(await handle.getFile(), handle);
+        } catch (err) {
+            console.error(err);
+            showToast(t('alert.readError'), { error: true, duration: 6000 });
+        }
+    });
+}
+
+// Ook zonder internet te openen (zie sw.js)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((err) => console.error(err));
