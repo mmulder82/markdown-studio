@@ -792,3 +792,23 @@ initTheme();
 renderRecentFiles();
 updateViewModeText();
 initTrackerLink();
+
+/* ---- Als losse app ----
+   Geïnstalleerd in Edge of Chrome kan de computer bestanden rechtstreeks met deze app openen
+   ("Open met"). Elk bestand krijgt een eigen venster. Opslaan schrijft een .md terug naar hetzelfde bestand. */
+if ('launchQueue' in window) {
+    window.launchQueue.setConsumer(async ({ files }) => {
+        const handle = files && files[0];
+        if (!handle) return;
+        const file = await handle.getFile();
+        if (!isMarkdownFile(file)) { handleFile(file); return; }
+        const text = await file.text();
+        if (!(await mayDiscard())) return;
+        currentFileHandle = handle;
+        showEditor(text, file.name);
+        addToRecentFiles(file.name, file.name);
+    });
+}
+
+// Ook zonder internet te openen (zie sw.js)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((err) => console.error(err));

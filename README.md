@@ -116,10 +116,15 @@ De app bestaat alleen uit statische bestanden en draait dus direct op GitHub Pag
 
 > Zet nooit Word-documenten of andere vertrouwelijke bestanden in de repository: alles daarin is openbaar. De `.gitignore` houdt Office- en PDF-bestanden standaard tegen.
 
-## Als app op je Mac
+## Als losse app installeren
 
-- **Safari**: open de app en kies **Archief → Voeg toe aan Dock**.
-- **Chrome**: open de app, klik op ⋮ → **Opslaan en delen → Pagina installeren als app**.
+- **Edge of Chrome**: open de app en klik op het installatie-icoon in de adresbalk. In Edge kan het ook via het menu, onder **Apps**. De app krijgt een eigen venster en een eigen icoon in de Dock of de taakbalk.
+- **Safari**: kies **Archief → Voeg toe aan Dock**. Bestanden openen vanuit Finder werkt daar niet.
+
+Na het installeren in Edge of Chrome:
+
+- Klik in Finder of Verkenner met de rechtermuisknop op een `.md`-, `.docx`- of `.pdf`-bestand en kies **Open met → Markdown Studio**. De eerste keer vraagt de browser of dat mag. Elk bestand krijgt een eigen venster, en **Opslaan** schrijft een `.md` terug naar hetzelfde bestand.
+- De app werkt ook zonder internet. Met internet krijg je altijd de nieuwste versie. Alleen bestanden van de app zelf worden bewaard, nooit je documenten.
 
 ## Technologie
 

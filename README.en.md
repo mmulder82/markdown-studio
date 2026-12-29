@@ -115,10 +115,12 @@ The app consists of static files only, so it runs directly on GitHub Pages:
 
 > Never put Word documents or other confidential files in the repository: everything in it is public. The `.gitignore` blocks Office and PDF files by default.
 
-## As an app on your Mac
+## Install as an app
 
-- **Safari**: open the app and choose **File → Add to Dock**.
-- **Chrome**: open the app, click ⋮ → **Save and share → Install page as app**.
+- **Edge or Chrome**: open the app and click the install icon in the address bar. The app gets its own window and icon.
+- **Safari**: choose **File → Add to Dock**. Opening files from Finder is not supported there.
+
+After installing in Edge or Chrome you can right-click a `.md`, `.docx` or `.pdf` file and choose **Open with → Markdown Studio**. Each file gets its own window, and **Save** writes a `.md` back to the same file. The app also works offline; when you are online you always get the latest version. Only the app's own files are stored, never your documents.
 
 ## Technology
 

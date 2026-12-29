@@ -1,0 +1,53 @@
+{
+  "name": "Markdown Studio",
+  "short_name": "Markdown Studio",
+  "description": "Markdown lezen en schrijven, en Word-documenten en PDF's omzetten naar Markdown.",
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0f6cbd",
+  "lang": "nl",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "launch_handler": {
+    "client_mode": "navigate-new"
+  },
+  "icons": [
+    {
+      "src": "icons/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/app-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "text/markdown": [
+          ".md",
+          ".markdown"
+        ],
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+          ".docx"
+        ],
+        "application/pdf": [
+          ".pdf"
+        ]
+      }
+    }
+  ]
+}
