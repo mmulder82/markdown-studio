@@ -20,14 +20,18 @@ afterEach(async () => { await context.close(); assert.deepEqual(errors, []); });
 
 const drop = (name, text) => page.evaluate(([n, x]) => handleFile(new File([x], n)), [name, text]);
 const editor = () => page.locator('#markdown-editor');
+// Tekst invoeren in de Markdown-weergave
+const fill = async (text) => { await page.evaluate(() => { Ribbon.openTab('start'); setViewMode('markdown'); }); await editor().fill(text); };
+const menu = () => page.click('#tab-file');
 
 test('waarschuwt pas als er iets is gewijzigd', async () => {
     await drop('a.md', 'regel 1\r\nregel 2');
     await page.waitForFunction(() => markdownEditor.value.includes('regel 2'));
     assert.equal(await page.locator('#unsaved').isVisible(), false);
-    await editor().fill('iets anders');
+    await fill('iets anders');
     assert.equal(await page.locator('#unsaved').isVisible(), true);
 
+    await menu();
     await page.click('#new-file');
     assert.equal(await page.locator('#discard-dialog').isVisible(), true);
     await page.click('#discard-cancel');
@@ -35,13 +39,13 @@ test('waarschuwt pas als er iets is gewijzigd', async () => {
 
     await page.click('#new-file');
     await page.click('#discard-ok');
-    await page.waitForFunction(() => markdownEditor.value.startsWith('# Nieuw'));
+    await page.waitForFunction(() => markdownEditor.value === '' && currentFileName === 'Naamloos.md');
     assert.equal(await page.locator('#unsaved').isVisible(), false);
 });
 
 test('de browser vraagt het bij sluiten, en na opslaan niet meer', async () => {
     await page.click('#new-file');
-    await editor().fill('werk');
+    await fill('werk');
     const vraag = page.waitForEvent('dialog');
     page.close({ runBeforeUnload: true });
     const dialog = await vraag;
@@ -109,7 +113,9 @@ test('koppeling: terugzetten telt als opgeslagen', async () => {
     const [tab] = await Promise.all([context.waitForEvent('page'), page.evaluate(() => { window.open('./#koppeling'); })]);
     await tab.waitForLoadState();
     await tab.waitForFunction(() => markdownEditor.value === 'tekst');
-    await tab.fill('#markdown-editor', 'tekst aangepast');
+    await tab.click('#visual-editor');
+    await tab.keyboard.press('End');
+    await tab.keyboard.type(' aangepast');
     const dicht = tab.waitForEvent('close');
     await tab.click('#return-back');
     assert.equal(await page.evaluate(() => window.uitkomst), 'tekst aangepast');
@@ -128,7 +134,7 @@ const openHandle = (handle) => handle.evaluate(async (h) => handleFile(await h.g
 test('opslaan mislukt: het document blijft niet-opgeslagen en er wordt niets stil gedownload', async () => {
     const h = await diskFile('vast.md', '# Oud');
     await openHandle(h);
-    await editor().fill('# Nieuw');
+    await fill('# Nieuw');
     await page.evaluate(() => { currentFileHandle = { getFile: (f => () => f.getFile())(currentFileHandle), createWritable: async () => { throw new DOMException('nee', 'NotAllowedError'); } }; });
     let downloads = 0; page.on('download', () => { downloads++; });
     await page.click('#save-file');
@@ -149,7 +155,7 @@ test('opslaan mislukt: het document blijft niet-opgeslagen en er wordt niets sti
 test('bestand intussen elders gewijzigd: eerst vragen', async () => {
     const h = await diskFile('gedeeld.md', '# Oud');
     await openHandle(h);
-    await editor().fill('# Van mij');
+    await fill('# Van mij');
     await page.waitForTimeout(30);
     await diskFile('gedeeld.md', '# Van een collega');
     await page.click('#save-file');
@@ -161,7 +167,7 @@ test('bestand intussen elders gewijzigd: eerst vragen', async () => {
     await page.waitForFunction(() => !hasUnsavedWork());
     assert.equal(await read(h), '# Van mij');
     // Daarna is het weer gewoon jouw bestand
-    await editor().fill('# Nog eens');
+    await fill('# Nog eens');
     await page.click('#save-file');
     await page.waitForFunction(() => !hasUnsavedWork());
     assert.equal(await page.locator('#discard-dialog').isVisible(), false);
@@ -173,16 +179,16 @@ test('nieuw bestand: map en naam kiezen, daarna in hetzelfde bestand', async () 
         window.showSaveFilePicker = async (o) => { gevraagd.push(o.suggestedName); return (await navigator.storage.getDirectory()).getFileHandle('gekozen.md', { create: true }); };
     });
     await page.click('#new-file');
-    await editor().fill('# Een');
+    await fill('# Een');
     await page.click('#save-file');
     await page.waitForFunction(() => document.getElementById('file-name').textContent === 'gekozen.md' && !hasUnsavedWork());
-    await editor().fill('# Twee');
+    await fill('# Twee');
     await page.keyboard.press('Control+s');
     await page.waitForFunction(() => !hasUnsavedWork());
     assert.deepEqual(await page.evaluate(() => gevraagd), ['Naamloos.md']);
     assert.equal(await page.evaluate(async () => (await currentFileHandle.getFile()).text()), '# Twee');
     // Annuleren laat het document zoals het is
-    await editor().fill('# Drie');
+    await fill('# Drie');
     await page.evaluate(() => { window.showSaveFilePicker = async () => { throw new DOMException('', 'AbortError'); }; });
     await page.keyboard.press('Control+Shift+S');
     await page.waitForTimeout(100);
@@ -199,11 +205,12 @@ test('recent geopend: één klik opent het bestand weer, ook na herladen', async
     assert.deepEqual(await page.locator('.recent-file-item .file-name').allTextContents(), ['a.md', 'b.md']);
     await page.click('.recent-file-item >> text=b.md');
     await page.waitForFunction(() => markdownEditor.value === '# B');
-    await editor().fill('# B2');
+    await fill('# B2');
     await page.click('#save-file');
     await page.waitForFunction(() => !hasUnsavedWork());
     // Weg van de schijf: duidelijke melding, en uit de lijst
     await page.evaluate(async () => (await navigator.storage.getDirectory()).removeEntry('a.md'));
+    await menu();
     await page.click('.recent-file-item >> text=a.md');
     await page.waitForFunction(() => document.querySelectorAll('.recent-file-item').length === 1);
     assert.match(await page.textContent('#toast'), /niet meer gevonden/);
@@ -214,9 +221,12 @@ test('links openen apart en afbeeldingen van internet pas na een klik', async ()
     await page.route((u) => u.hostname !== '127.0.0.1', (r) => { extern.push(r.request().url()); return r.abort(); });
     await drop('l.md', '[a](https://example.com) [b](#kop)\n\n![Foto](https://voorbeeld.test/x.png)\n\n![Twee](//voorbeeld.test/y.png)\n\n![Data](data:image/png;base64,iVBORw0KGgo=)');
     await page.waitForSelector('.remote-image');
+    assert.equal(await page.locator('.remote-image').count(), 2);
+    await page.click('#tab-view');
+    await page.click('#view-split');
     assert.equal(await page.getAttribute('#content a >> nth=0', 'target'), '_blank');
     assert.equal(await page.getAttribute('#content a >> nth=1', 'target'), null);
-    assert.equal(await page.locator('.remote-image').count(), 2);
+    assert.equal(await page.locator('#content .remote-image').count(), 2);
     await page.waitForTimeout(150);
     assert.deepEqual(extern, []);
     await page.click('#remote-show');

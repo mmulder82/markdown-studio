@@ -58,8 +58,9 @@ async function open(options = {}) {
 }
 
 async function exportWord(page, md) {
+  await page.click('[data-view=markdown]');
   await page.fill('#markdown-editor', md);
-  await page.click('#save-as');
+  await page.click('#tab-file');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save-as-word')]);
   return { name: download.suggestedFilename(), bytes: fs.readFileSync(await download.path()) };
 }
@@ -94,29 +95,16 @@ test('naar Word: leeg document en vreemde tekens geven geen kapot bestand', asyn
   await page.context().close();
 });
 
-test('menu Opslaan als: met het toetsenbord te bedienen', async () => {
-  const page = await open();
-  await page.click('#new-file');
-  await page.focus('#save-as');
-  await page.keyboard.press('Enter');
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'save-as-md');
-  await page.keyboard.press('ArrowUp');
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'save-as-print');
-  await page.keyboard.press('Escape');
-  assert.equal(await page.isVisible('#save-menu'), false);
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'save-as');
-  await page.context().close();
-});
-
 test('afdrukken: alleen het document, ook lang en in donker', async () => {
   const page = await open({ colorScheme: 'dark' });
   await page.click('#new-file');
+  await page.click('[data-view=markdown]');
   await page.fill('#markdown-editor', `# Titel\n\n${'Een alinea met tekst.\n\n'.repeat(120)}Slot`);
   const pdf = await page.pdf({ preferCSSPageSize: true });
   if (process.env.TOON) fs.writeFileSync('/tmp/w/print.pdf', pdf);
   assert.ok((pdf.toString('latin1').match(/\/Type \/Page\b/g) || []).length >= 3, 'loopt door over meer pagina\'s');
   await page.emulateMedia({ media: 'print' });
-  for (const s of ['.toolbar', '.sidebar', '#markdown-editor']) assert.equal(await page.isVisible(s), false, s);
+  for (const s of ['.top', '.status', '#visual-editor', '#markdown-editor']) assert.equal(await page.isVisible(s), false, s);
   assert.equal(await page.isVisible('.markdown-content h1'), true);
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(255, 255, 255)');
   await page.context().close();
@@ -126,15 +114,23 @@ test('regeleinde in een tabelcel en opmerkingen: goed in het voorbeeld en in Wor
   const page = await open();
   await page.click('#new-file');
   const md = `| Risico | Maatregel |\n| --- | --- |\n| **Datalekken**<br>*Het lekken* | **a)** Eén<br/>Twee<BR> **b)** Drie |\n\nTekst <!-- stil --> verder <b onclick="x()">vet</b>\n\n<!-- Afbeeldingen (ingebed) -->\n[img1]: data:image/png;base64,${PNG}\n`;
+  await page.click('#tab-view');
+  await page.click('#view-split');
   await page.fill('#markdown-editor', md);
-  await page.waitForSelector('.markdown-content td br', { state: 'attached' });
-  const text = await page.innerText('.markdown-content');
-  assert.equal(await page.locator('.markdown-content td br').count(), 3);
+  await page.waitForSelector('#content td br', { state: 'attached' });
+  const text = await page.innerText('#content');
+  assert.equal(await page.locator('#content td br').count(), 3);
   assert.doesNotMatch(text, /<br|<!--|ingebed|stil/i);
   assert.match(text, /Datalekken\nHet lekken/);
   // Andere HTML blijft gewone tekst
   assert.match(text, /<b onclick="x\(\)">vet<\/b>/);
-  assert.equal(await page.locator('.markdown-content b').count(), 0);
+  assert.equal(await page.locator('#content b').count(), 0);
+
+  // Ook opgemaakt: regeleinden wel, opmerkingen niet
+  await page.click('#view-visual');
+  assert.equal(await page.locator('#visual-editor td br:not(.ProseMirror-trailingBreak)').count(), 3);
+  assert.doesNotMatch(await page.innerText('#visual-editor'), /stil/);
+  assert.equal(await page.locator('#visual-editor .raw-block.comment').evaluate((e) => e.offsetHeight), 0);
 
   const { bytes } = await exportWord(page, md);
   await page.context().close();

@@ -2,7 +2,7 @@
 
 **Nederlands** · [English](README.en.md)
 
-Lees en schrijf Markdown met live preview, en zet Word-documenten en PDF's om naar Markdown, zodat AI ze snel kan lezen en interpreteren. Alles draait in je eigen browser: er wordt niets geüpload.
+Schrijf zoals in Word en bewaar als Markdown, en zet Word-documenten en PDF's om naar Markdown, zodat AI ze snel kan lezen en interpreteren. Alles draait in je eigen browser: er wordt niets geüpload.
 
 ## Functies
 
@@ -11,8 +11,8 @@ Lees en schrijf Markdown met live preview, en zet Word-documenten en PDF's om na
 - 🖼️ **Afbeeldingen meenemen** (optioneel): bewaar de afbeeldingen uit Word in het `.md`-bestand
 - 📋 **Kopiëren voor AI**: kopieer de Markdown met één klik om in een AI-chat te plakken
 - 🕶️ **Anonimiseren**: zoek namen, e-mailadressen, telefoonnummers, BSN's, rekeningnummers en adressen, en vervang ze voordat je de tekst deelt
-- ✍️ **Live editor**: schrijf Markdown en zie direct het resultaat
-- 👁️ **Weergaven**: naast elkaar, alleen editor of alleen voorbeeld
+- ✍️ **Schrijven zoals in Word**: een lint met tabbladen, en tekst die je meteen opgemaakt ziet. Wat je bewaart, is altijd Markdown
+- 👁️ **Weergaven**: opgemaakt, Markdown, of Markdown met het voorbeeld ernaast
 - 🌓 **Donkere modus** en 🇳🇱/🇬🇧 **Nederlands en Engels**
 - 💻 **Syntax highlighting** voor codeblokken
 - 📚 **Recent geopend** en 🎯 **slepen en neerzetten**
@@ -90,10 +90,19 @@ Staat deze pagina op hetzelfde websiteadres als de [Informatiemanagement-tool](h
 
 ### Schrijven en bewerken
 
-- **Nieuw bestand**: begin met een voorbeelddocument.
+- **Opgemaakt** is de standaardweergave. Het lint heeft de tabbladen **Bestand**, **Start**, **Invoegen** en **Beeld**, en **Tabel** zodra je in een tabel staat.
+- Rechtsboven schakel je met **Opgemaakt / Markdown** (of Cmd/Ctrl+E). Je blijft op dezelfde plek in de tekst. Onder **Beeld** staat ook **Naast elkaar**. De knoppen van het lint werken ook in de Markdown-weergave.
+- Het lint heeft alleen opmaak die Markdown kent. Onderstrepen, kleuren, lettertypen en uitlijnen van tekst zitten er daarom niet in.
+- Een wijziging verandert alleen het blok (alinea, lijst of tabel) waarin je typt. De rest van het bestand blijft teken voor teken gelijk.
+- Typen in Markdown kan ook in de opgemaakte weergave: `## ` wordt een kop, `- ` een opsomming, `[ ] ` in een opsomming een taak en `**vet**` wordt vet.
+- Plakken uit Word of van een website houdt koppen, lijsten, tabellen en links. Geplakte Markdown wordt meteen opgemaakt.
+- Een afbeelding van je computer komt in het `.md`-bestand zelf te staan. Grote foto's worden verkleind.
+- HTML in een bestand zie je als code; opmerkingen (`<!-- … -->`) staan niet in beeld maar blijven wel bewaard. Beide wijzig je in de Markdown-weergave.
+- Een link openen: Cmd/Ctrl ingedrukt houden en klikken.
+- **Nieuw bestand**: begin met een leeg document.
 - **Open MD-bestand**, of sleep een `.md`-bestand in het venster.
 - **Opslaan** (Cmd/Ctrl+S) schrijft terug naar het geopende bestand, ook als je het in het venster hebt gesleept. Bij een nieuw bestand kies je eerst map en naam. Dit werkt in Chrome en Edge; in Safari en Firefox wordt het bestand gedownload.
-- **Opslaan als…** geeft drie keuzes:
+- **Bestand → Opslaan als…** geeft drie keuzes:
   - **Markdown-bestand** (Cmd/Ctrl+Shift+S): een nieuw `.md`-bestand, waarin je verder werkt.
   - **Word-document**: een kopie als `.docx`, met echte kopstijlen, lijsten, tabellen en voetnoten. Afbeeldingen die in het document zelf zitten gaan mee; van afbeeldingen op internet komt alleen de omschrijving in het document.
   - **Afdrukken of PDF**: alleen het document, zwart op wit. Kies in het afdrukvenster *Opslaan als PDF* voor een PDF.
@@ -108,11 +117,16 @@ Staat deze pagina op hetzelfde websiteadres als de [Informatiemanagement-tool](h
 | --- | --- |
 | Cmd/Ctrl + S | Opslaan |
 | Cmd/Ctrl + Shift + S | Opslaan als nieuw bestand |
-| Cmd/Ctrl + E | Weergave wisselen (naast elkaar → editor → voorbeeld) |
+| Cmd/Ctrl + E | Wisselen tussen opgemaakt en Markdown |
+| Cmd/Ctrl + B, I | Vet, cursief |
+| Cmd/Ctrl + K | Koppeling |
+| Cmd/Ctrl + Alt + 1 t/m 4, 0 | Kop 1 t/m 4, gewone tekst |
+| Cmd/Ctrl + Shift + 7, 8 | Nummering, opsomming |
+| Tab, Shift + Tab | Inspringen in een lijst, of naar de volgende cel in een tabel |
 
 ### Taal
 
-De app kiest automatisch de taal van je browser (Nederlands of Engels). Met de knop **EN**/**NL** naast de titel wissel je zelf. Je keuze wordt onthouden, net als de optie voor afbeeldingen. De donkere weergave volgt je computer, totdat je zelf iets anders kiest.
+De app kiest automatisch de taal van je browser (Nederlands of Engels). Met de knop **EN**/**NL** rechtsboven wissel je zelf. Je keuze wordt onthouden, net als de optie voor afbeeldingen. De donkere weergave volgt je computer, totdat je zelf iets anders kiest.
 
 ## Publiceren op GitHub Pages
 
@@ -139,7 +153,8 @@ Na het installeren in Edge of Chrome:
 
 - Pure HTML, CSS en JavaScript, zonder build-stap of installatie
 - Alle bibliotheken worden meegeleverd in de map `lib` (versies en controle in `lib/VERSIES.md`), net als bij de PDF-tool
-- [Marked](https://marked.js.org/) voor het tonen van Markdown
+- [ProseMirror](https://prosemirror.net/) voor de opgemaakte weergave
+- [Marked](https://marked.js.org/) voor het lezen van Markdown
 - [Highlight.js](https://highlightjs.org/) voor syntax highlighting
 - [Mammoth.js](https://github.com/mwilliamson/mammoth.js) en [Turndown](https://github.com/mixmark-io/turndown) voor Word → Markdown (pas geladen als je een Word-bestand importeert)
 - [pdf.js](https://mozilla.github.io/pdf.js/) van Mozilla (Apache-licentie 2.0) voor PDF → Markdown (pas geladen als je een PDF importeert)
@@ -147,7 +162,10 @@ Na het installeren in Edge of Chrome:
 | Bestand | Inhoud |
 | --- | --- |
 | `index.html` | De pagina |
-| `app.js` | Editor, preview, bestanden, kopiëren, opslaan |
+| `app.js` | Weergaven, bestanden, kopiëren, opslaan |
+| `ribbon.js` | Het lint en de vensters voor koppeling, afbeelding en tabel |
+| `editor.js` | De opgemaakte weergave |
+| `editor-model.js` | Markdown lezen en schrijven voor de opgemaakte weergave |
 | `word-import.js` | Word → Markdown, inclusief opschoning voor AI |
 | `word-export.js` | Markdown → Word (`.docx`) |
 | `pdf-import.js` | PDF → Markdown: getagde PDF's via de labels, andere via de opmaak |

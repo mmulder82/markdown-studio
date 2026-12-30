@@ -12,144 +12,224 @@
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#0f6cbd">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="stylesheet" href="styles.css?v=2026-12-30">
+    <link rel="stylesheet" href="styles.css?v=2026-12-30b">
     <script src="lib/marked/marked.min.js"></script>
     <script src="lib/highlightjs/highlight.min.js"></script>
+    <script src="lib/prosemirror/prosemirror.iife.js"></script>
     <link rel="stylesheet" href="lib/highlightjs/styles/github.min.css" id="highlight-light">
     <link rel="stylesheet" href="lib/highlightjs/styles/github-dark.min.css" id="highlight-dark" disabled>
 </head>
 <body class="light-mode">
-    <div class="container">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
+    <div class="app">
+        <header class="top">
+            <div class="titlebar">
                 <img class="brand-icon" src="favicon.svg" alt="" width="28" height="28">
-                <h2 data-i18n="app.name">Markdown Studio</h2>
-                <div class="sidebar-header-buttons">
+                <div id="quick" class="quick" hidden>
+                    <button type="button" class="icon-button" data-cmd="undo" data-i18n-title="rib.undo.title" data-i18n-label="rib.undo.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+                    <button type="button" class="icon-button" data-cmd="redo" data-i18n-title="rib.redo.title" data-i18n-label="rib.redo.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5 4 4-4 4M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+                </div>
+                <h1 id="file-name" class="file-name-display">Markdown Studio</h1>
+                <span id="unsaved" class="unsaved" data-i18n="toolbar.unsaved" hidden>Niet opgeslagen</span>
+                <div class="titlebar-right">
                     <button id="lang-toggle" class="icon-button lang-button" data-i18n="lang.switch" data-i18n-title="lang.switchTitle">EN</button>
                     <button id="theme-toggle" class="icon-button" data-i18n-title="theme.toggle">
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-                            <path class="sun" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/>
-                            <path class="moon" style="display:none;" d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <button id="new-file" class="secondary-button tight">
-                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                <span data-i18n="sidebar.new">Nieuw bestand</span>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                    <path class="sun" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/>
+                    <path class="moon" style="display:none;" d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+                </svg>
             </button>
-
-            <button id="open-file" class="secondary-button tight">
-                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-                <span data-i18n="sidebar.open">Open MD-bestand</span>
-            </button>
-
-            <button id="import-word" class="secondary-button tight" data-i18n-title="sidebar.importWordTitle">
-                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg>
-                <span data-i18n="sidebar.importWord">Word of PDF importeren</span>
-            </button>
-
-            <label class="option-toggle" data-i18n-title="sidebar.includeImagesHint">
-                <input type="checkbox" id="include-images">
-                <span data-i18n="sidebar.includeImages">Afbeeldingen meenemen</span>
-            </label>
-
-            <div class="recent-files">
-                <h3 data-i18n="sidebar.recent">Recent geopend</h3>
-                <ul id="recent-list"></ul>
-            </div>
-        </aside>
-
-        <!-- Main content area -->
-        <main class="main-content">
-            <!-- Toolbar -->
-            <div id="toolbar" class="toolbar" style="display: none;">
-                <div class="toolbar-left">
-                    <span id="file-name" class="file-name-display"></span>
-                    <span id="unsaved" class="unsaved" data-i18n="toolbar.unsaved" hidden>Niet opgeslagen</span>
-                </div>
-                <div class="toolbar-right">
-                    <button id="copy-markdown" class="toolbar-button" data-i18n-title="toolbar.copyTitle">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                        </svg>
-                        <span data-i18n="toolbar.copy">Kopiëren</span>
-                    </button>
-                    <button id="anonymize" class="toolbar-button" data-i18n-title="anon.buttonTitle">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="8" r="4"></circle>
-                            <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"></path>
-                            <path d="M3 3l18 18"></path>
-                        </svg>
-                        <span data-i18n="anon.button">Anonimiseren</span>
-                    </button>
-                    <button id="view-toggle" class="toolbar-button" data-i18n-title="toolbar.viewTitle">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                            <circle cx="12" cy="12" r="3"></circle>
-                        </svg>
-                        <span id="view-mode-text"></span>
-                    </button>
                     <button id="return-back" class="toolbar-button primary" style="display: none;" data-i18n-title="toolbar.returnBackTitle">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="9 14 4 9 9 4"></polyline>
-                            <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
-                        </svg>
+                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 14-5-5 5-5M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
                         <span id="return-back-label" data-i18n="toolbar.returnBack">Terugzetten</span>
                     </button>
-                    <div class="menu-wrap">
-                        <button id="save-as" class="toolbar-button" aria-haspopup="menu" aria-expanded="false" aria-controls="save-menu">
-                            <span data-i18n="toolbar.saveAs">Opslaan als…</span>
-                            <svg class="i chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                        </button>
-                        <div id="save-menu" class="menu" role="menu" data-i18n-label="toolbar.saveAs" hidden>
-                            <button type="button" role="menuitem" id="save-as-md" data-i18n="saveAs.md" data-i18n-title="toolbar.saveAsTitle">Markdown-bestand</button>
-                            <button type="button" role="menuitem" id="save-as-word" data-i18n="saveAs.word">Word-document</button>
-                            <button type="button" role="menuitem" id="save-as-print" data-i18n="saveAs.print">Afdrukken of PDF</button>
-                        </div>
-                    </div>
-                    <button id="save-file" class="toolbar-button primary" data-i18n-title="toolbar.saveTitle">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"></path>
-                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
-                            <polyline points="7 3 7 8 15 8"></polyline>
-                        </svg>
+                    <button id="save-file" class="toolbar-button primary" data-i18n-title="toolbar.saveTitle" hidden>
+                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8"/></svg>
                         <span id="save-label" data-i18n="toolbar.save">Opslaan</span>
                     </button>
                 </div>
             </div>
-
-            <div id="drop-zone" class="drop-zone">
-                <div class="drop-zone-content">
-                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
-                        <polyline points="13 2 13 9 20 9"></polyline>
-                    </svg>
-                    <h2 data-i18n="drop.title">Sleep een .md-, Word- of PDF-bestand hierheen</h2>
-                    <p data-i18n-html="drop.text"></p>
+            <div class="tabrow">
+                <div class="tabs" role="tablist" data-i18n-label="tabs.label">
+                    <button type="button" role="tab" id="tab-file" aria-controls="backstage" data-i18n="tab.file">Bestand</button>
+                    <button type="button" role="tab" id="tab-start" aria-controls="panel-start" data-i18n="tab.start">Start</button>
+                    <button type="button" role="tab" id="tab-insert" aria-controls="panel-insert" data-i18n="tab.insert">Invoegen</button>
+                    <button type="button" role="tab" id="tab-view" aria-controls="panel-view" data-i18n="tab.view">Beeld</button>
+                    <button type="button" role="tab" id="tab-table" aria-controls="panel-table" data-i18n="tab.table" hidden>Tabel</button>
+                </div>
+                <div id="view-switch" class="segmented" role="group" data-i18n-label="view.label" hidden>
+                    <button type="button" data-view="visual" aria-pressed="true" data-i18n="view.visual" data-i18n-title="view.switchTitle">Opgemaakt</button>
+                    <button type="button" data-view="markdown" aria-pressed="false" data-i18n="view.markdown" data-i18n-title="view.switchTitle">Markdown</button>
                 </div>
             </div>
-
-            <!-- Editor and Preview -->
-            <div id="editor-container" class="editor-container" style="display: none;">
-                <div id="editor-pane" class="editor-pane">
-                    <textarea id="markdown-editor" class="markdown-editor" data-i18n-placeholder="editor.placeholder"></textarea>
-                </div>
-                <div id="preview-pane" class="preview-pane">
-                    <div id="remote-bar" class="remote-bar" hidden>
-                        <span data-i18n="remote.text"></span>
-                        <button id="remote-show" type="button" class="toolbar-button" data-i18n="remote.show">Afbeeldingen ophalen</button>
+            <div id="ribbon" class="ribbon" hidden>
+            <div id="panel-start" class="ribbon-panel" role="tabpanel" aria-labelledby="tab-start" hidden>
+                <div class="rib-group" role="group" data-i18n-label="group.font">
+                    <div class="rib-row">
+                        <div class="rib-stack">
+                            <div><button type="button" class="rib" data-cmd="bold" data-i18n-title="rib.bold.title" data-i18n-label="rib.bold.title" aria-pressed="false"><b>B</b></button><button type="button" class="rib" data-cmd="italic" data-i18n-title="rib.italic.title" data-i18n-label="rib.italic.title" aria-pressed="false"><i>I</i></button><button type="button" class="rib" data-cmd="strike" data-i18n-title="rib.strike.title" data-i18n-label="rib.strike.title" aria-pressed="false"><s>S</s></button></div>
+                            <div><button type="button" class="rib" data-cmd="code" data-i18n-title="rib.code.title" data-i18n-label="rib.code.title" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg></button><button type="button" class="rib" data-cmd="link" data-i18n-title="rib.link.title" data-i18n-label="rib.link.title" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg></button><button type="button" class="rib" data-cmd="clear" data-i18n-title="rib.clear.title" data-i18n-label="rib.clear.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V5h12v1M11 5l-2.5 13M6 18h5M15 15l5 5M20 15l-5 5"/></svg></button></div>
+                        </div>
                     </div>
+                    <span class="rib-label" aria-hidden="true" data-i18n="group.font"></span>
+                </div>
+                <div class="rib-group" role="group" data-i18n-label="group.paragraph">
+                    <div class="rib-row">
+                        <div class="rib-stack">
+                            <div><button type="button" class="rib" data-cmd="bullet" data-i18n-title="rib.bullet.title" data-i18n-label="rib.bullet.title" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button type="button" class="rib" data-cmd="ordered" data-i18n-title="rib.ordered.title" data-i18n-label="rib.ordered.title" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11M4 4.5 5 4v4M3.5 14.2c0-1.6 2.3-1.5 2.3 0 0 1-2.3 2-2.3 2.8h2.5"/></svg></button><button type="button" class="rib" data-cmd="task" data-i18n-title="rib.task.title" data-i18n-label="rib.task.title" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h10M11 12h10M11 18h10M3 6l1.5 1.5L7.5 4.5M3 17.5 4.5 19l3-3"/></svg></button></div>
+                            <div><button type="button" class="rib" data-cmd="outdent" data-i18n-title="rib.outdent.title" data-i18n-label="rib.outdent.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M11 12h10M3 19h18M6 9.5 3 12l3 2.5"/></svg></button><button type="button" class="rib" data-cmd="indent" data-i18n-title="rib.indent.title" data-i18n-label="rib.indent.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M11 12h10M3 19h18M3 9.5 6 12l-3 2.5"/></svg></button><button type="button" class="rib" data-cmd="quote" data-i18n-title="rib.quote.title" data-i18n-label="rib.quote.title" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14M9 7h11M9 12h11M9 17h7"/></svg></button></div>
+                        </div>
+                    </div>
+                    <span class="rib-label" aria-hidden="true" data-i18n="group.paragraph"></span>
+                </div>
+                <div class="rib-group" role="group" data-i18n-label="group.styles">
+                    <div class="rib-row">
+                        <div class="styles">
+                            <button type="button" class="style-card s-paragraph" data-cmd="paragraph" aria-pressed="false" data-i18n="style.paragraph" data-i18n-title="style.paragraph.title"></button>
+                            <button type="button" class="style-card s-h1" data-cmd="h1" aria-pressed="false" data-i18n="style.h1" data-i18n-title="style.h1.title"></button>
+                            <button type="button" class="style-card s-h2" data-cmd="h2" aria-pressed="false" data-i18n="style.h2" data-i18n-title="style.h2.title"></button>
+                            <button type="button" class="style-card s-h3" data-cmd="h3" aria-pressed="false" data-i18n="style.h3" data-i18n-title="style.h3.title"></button>
+                            <button type="button" class="style-card s-h4" data-cmd="h4" aria-pressed="false" data-i18n="style.h4" data-i18n-title="style.h4.title"></button>
+                        </div>
+                    </div>
+                    <span class="rib-label" aria-hidden="true" data-i18n="group.styles"></span>
+                </div>
+                <div class="rib-group" role="group" data-i18n-label="group.share">
+                    <div class="rib-row">
+                        <button type="button" class="rib big" id="copy-markdown" data-i18n-title="rib.copy.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span data-i18n="rib.copy"></span></button>
+                        <button type="button" class="rib big" id="anonymize" data-i18n-title="rib.anon.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1M3 3l18 18"/></svg><span data-i18n="rib.anon"></span></button>
+                    </div>
+                    <span class="rib-label" aria-hidden="true" data-i18n="group.share"></span>
+                </div>
+            </div>
+            <div id="panel-insert" class="ribbon-panel" role="tabpanel" aria-labelledby="tab-insert" hidden>
+                <div class="rib-group" role="group" data-i18n-label="group.table">
+                    <div class="rib-row">
+                        <div class="menu-wrap"><button type="button" class="rib big" id="table-button" data-cmd="table" data-i18n-title="rib.table.title" aria-haspopup="dialog" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 14.5h16M9.5 5v14M15 5v14"/></svg><span data-i18n="rib.table"></span></button></div>
+                    </div>
+                    <span class="rib-label" aria-hidden="true" data-i18n="group.table"></span>
+                </div>
+                <div class="rib-group" role="group" data-i18n-label="group.media">
+                    <div class="rib-row">
+                        <button type="button" class="rib big" data-cmd="image" data-i18n-title="rib.image.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9.5h.01"/></svg><span data-i18n="rib.image"></span></button>
+                        <button type="button" class="rib big" data-cmd="link" data-i18n-title="rib.link.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg><span data-i18n="rib.link"></span></button>
+                    </div>
+                    <span class="rib-label" aria-hidden="true" data-i18n="group.media"></span>
+                </div>
+                <div class="rib-group" role="group" data-i18n-label="group.text">
+                    <div class="rib-row">
+                        <button type="button" class="rib big" data-cmd="footnote" data-i18n-title="rib.footnote.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M4 12h9M4 17h6M17 6l2-1v7M4 21h16"/></svg><span data-i18n="rib.footnote"></span></button>
+                        <button type="button" class="rib big" data-cmd="codeblock" data-i18n-title="rib.codeblock.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 9.5 7.5 12l2.5 2.5M14 9.5l2.5 2.5-2.5 2.5"/></svg><span data-i18n="rib.codeblock"></span></button>
+                        <button type="button" class="rib big" data-cmd="rule" data-i18n-title="rib.rule.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M7 6h10M7 18h10"/></svg><span data-i18n="rib.rule"></span></button>
+                    </div>
+                    <span class="rib-label" aria-hidden="true" data-i18n="group.text"></span>
+                </div>
+            </div>
+            <div id="panel-view" class="ribbon-panel" role="tabpanel" aria-labelledby="tab-view" hidden>
+                <div class="rib-group" role="group" data-i18n-label="group.views">
+                    <div class="rib-row">
+                        <button type="button" class="rib big" id="view-visual" data-i18n-title="rib.visual.title" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/></svg><span data-i18n="rib.visual"></span></button>
+                        <button type="button" class="rib big" id="view-markdown" data-i18n-title="rib.markdown.title" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM6.5 15V9l2.5 3 2.5-3v6M16.5 9v6M14.5 13l2 2 2-2"/></svg><span data-i18n="rib.markdown"></span></button>
+                        <button type="button" class="rib big" id="view-split" data-i18n-title="rib.split.title" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14M6 9h3M6 12h3M15 9h3M15 12h3"/></svg><span data-i18n="rib.split"></span></button>
+                    </div>
+                    <span class="rib-label" aria-hidden="true" data-i18n="group.views"></span>
+                </div>
+                <div class="rib-group" role="group" data-i18n-label="group.width">
+                    <div class="rib-row">
+                        <button type="button" class="rib big" id="wide-toggle" data-i18n-title="rib.wide.title" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6v12M21 6v12M7 12h10M9.5 9.5 7 12l2.5 2.5M14.5 9.5 17 12l-2.5 2.5"/></svg><span data-i18n="rib.wide"></span></button>
+                    </div>
+                    <span class="rib-label" aria-hidden="true" data-i18n="group.width"></span>
+                </div>
+            </div>
+            <div id="panel-table" class="ribbon-panel" role="tabpanel" aria-labelledby="tab-table" hidden>
+                <div class="rib-group" role="group" data-i18n-label="group.rows">
+                    <div class="rib-row">
+                        <button type="button" class="rib big" data-cmd="rowBefore" data-i18n-title="rib.rowBefore.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16v8H4zM12 12v8M12 3v6M9 6h6"/></svg><span data-i18n="rib.rowBefore"></span></button>
+                        <button type="button" class="rib big" data-cmd="rowAfter" data-i18n-title="rib.rowAfter.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v8H4zM12 4v8M12 15v6M9 18h6"/></svg><span data-i18n="rib.rowAfter"></span></button>
+                        <button type="button" class="rib big" data-cmd="rowDelete" data-i18n-title="rib.rowDelete.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16v7H4zM9.5 10.5l5 3M14.5 10.5l-5 3"/></svg><span data-i18n="rib.rowDelete"></span></button>
+                    </div>
+                    <span class="rib-label" aria-hidden="true" data-i18n="group.rows"></span>
+                </div>
+                <div class="rib-group" role="group" data-i18n-label="group.cols">
+                    <div class="rib-row">
+                        <button type="button" class="rib big" data-cmd="colBefore" data-i18n-title="rib.colBefore.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4h8v16h-8zM12 12h8M3 12h6M6 9v6"/></svg><span data-i18n="rib.colBefore"></span></button>
+                        <button type="button" class="rib big" data-cmd="colAfter" data-i18n-title="rib.colAfter.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h8v16H4zM4 12h8M15 12h6M18 9v6"/></svg><span data-i18n="rib.colAfter"></span></button>
+                        <button type="button" class="rib big" data-cmd="colDelete" data-i18n-title="rib.colDelete.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4h7v16h-7zM10.5 9.5l3 5M13.5 9.5l-3 5"/></svg><span data-i18n="rib.colDelete"></span></button>
+                    </div>
+                    <span class="rib-label" aria-hidden="true" data-i18n="group.cols"></span>
+                </div>
+                <div class="rib-group" role="group" data-i18n-label="group.align">
+                    <div class="rib-row">
+                        <button type="button" class="rib" data-cmd="alignLeft" data-i18n-title="rib.alignLeft.title" data-i18n-label="rib.alignLeft.title" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h13"/></svg></button>
+                        <button type="button" class="rib" data-cmd="alignCenter" data-i18n-title="rib.alignCenter.title" data-i18n-label="rib.alignCenter.title" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7.5 12h9M5.5 18h13"/></svg></button>
+                        <button type="button" class="rib" data-cmd="alignRight" data-i18n-title="rib.alignRight.title" data-i18n-label="rib.alignRight.title" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M11 12h9M7 18h13"/></svg></button>
+                    </div>
+                    <span class="rib-label" aria-hidden="true" data-i18n="group.align"></span>
+                </div>
+                <div class="rib-group" role="group" data-i18n-label="group.table">
+                    <div class="rib-row">
+                        <button type="button" class="rib big" data-cmd="tableDelete" data-i18n-title="rib.tableDelete.title"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg><span data-i18n="rib.tableDelete"></span></button>
+                    </div>
+                    <span class="rib-label" aria-hidden="true" data-i18n="group.table"></span>
+                </div>
+            </div>
+            </div>
+        </header>
+
+        <!-- Bestand: beginscherm, en met een geopend document het menu Bestand -->
+        <main id="backstage" class="backstage" role="tabpanel" aria-labelledby="tab-file">
+            <nav class="backstage-nav" data-i18n-label="tab.file">
+                <button type="button" id="back-to-doc" class="nav-button" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg><span data-i18n="file.back"></span></button>
+                <button type="button" id="new-file" class="nav-button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="sidebar.new"></span></button>
+                <button type="button" id="open-file" class="nav-button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-i18n="sidebar.open"></span></button>
+                <button type="button" id="import-word" class="nav-button" data-i18n-title="sidebar.importWordTitle"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg><span data-i18n="sidebar.importWord"></span></button>
+                <label class="option-toggle" data-i18n-title="sidebar.includeImagesHint">
+                    <input type="checkbox" id="include-images">
+                    <span data-i18n="sidebar.includeImages">Afbeeldingen meenemen</span>
+                </label>
+                <div id="save-actions" class="save-actions" hidden>
+                    <h2 data-i18n="toolbar.saveAs">Opslaan als…</h2>
+                    <button type="button" id="save-as-md" class="nav-button" data-i18n-title="toolbar.saveAsTitle"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M8.5 17v-5l2 2.5 2-2.5v5"/></svg><span data-i18n="saveAs.md"></span></button>
+                    <button type="button" id="save-as-word" class="nav-button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M8.5 12.5l1.2 4.5 1.8-4 1.8 4 1.2-4.5"/></svg><span data-i18n="saveAs.word"></span></button>
+                    <button type="button" id="save-as-print" class="nav-button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3M7 14h10v7H7z"/></svg><span data-i18n="saveAs.print"></span></button>
+                </div>
+            </nav>
+            <div class="backstage-main">
+                <div id="drop-zone" class="drop-zone">
+                    <div class="drop-zone-content">
+                        <svg class="i drop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 11v6M9 14h6"/></svg>
+                        <h2 data-i18n="drop.title">Sleep een .md-, Word- of PDF-bestand hierheen</h2>
+                        <p data-i18n-html="drop.text"></p>
+                    </div>
+                </div>
+                <section class="recent-files">
+                    <h2 data-i18n="sidebar.recent">Recent geopend</h2>
+                    <ul id="recent-list"></ul>
+                </section>
+            </div>
+        </main>
+
+        <main id="workspace" class="workspace" hidden>
+            <div id="remote-bar" class="remote-bar" hidden>
+                <span data-i18n="remote.text"></span>
+                <button id="remote-show" type="button" class="toolbar-button" data-i18n="remote.show">Afbeeldingen ophalen</button>
+            </div>
+            <div id="editor-container" class="editor-container">
+                <div id="visual-pane" class="visual-pane">
+                    <div id="visual-editor" class="markdown-content page"></div>
+                </div>
+                <div id="editor-pane" class="editor-pane" hidden>
+                    <textarea id="markdown-editor" class="markdown-editor" data-i18n-placeholder="editor.placeholderMd" data-i18n-label="view.markdown"></textarea>
+                </div>
+                <div id="preview-pane" class="preview-pane" hidden>
                     <div id="content" class="markdown-content"></div>
                 </div>
             </div>
+            <footer class="status"><span id="word-count"></span><span id="status-hint"></span></footer>
         </main>
     </div>
 
     <input type="file" id="file-input" accept=".md,.markdown" style="display: none;">
+    <input type="file" id="image-input" accept="image/png,image/jpeg,image/gif,image/webp" style="display: none;">
     <input type="file" id="word-input" accept=".docx,.doc,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf" style="display: none;">
 
     <!-- Persoonsgegevens nakijken en vervangen -->
@@ -176,6 +256,43 @@
         </div>
     </dialog>
 
+    <dialog id="link-dialog" class="dialog" aria-labelledby="link-title">
+        <form method="dialog" id="link-form">
+            <h2 id="link-title" data-i18n="linkDialog.title">Koppeling</h2>
+            <label class="field"><span data-i18n="linkDialog.text">Tekst</span><input id="link-text" type="text" autocomplete="off"></label>
+            <label class="field"><span data-i18n="linkDialog.href">Adres</span><input id="link-href" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://"></label>
+            <p id="link-error" class="field-error" role="alert"></p>
+            <div class="dialog-actions">
+                <button id="link-remove" type="button" class="toolbar-button" data-i18n="linkDialog.remove">Koppeling verwijderen</button>
+                <button id="link-cancel" type="button" class="toolbar-button" data-i18n="dialog.cancel">Annuleren</button>
+                <button type="submit" class="toolbar-button primary" data-i18n="dialog.ok">Toepassen</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="image-dialog" class="dialog" aria-labelledby="image-title">
+        <form method="dialog" id="image-form">
+            <h2 id="image-title" data-i18n="imageDialog.title">Afbeelding</h2>
+            <p data-i18n="imageDialog.intro"></p>
+            <div class="field file-field">
+                <button id="image-pick" type="button" class="toolbar-button" data-i18n="imageDialog.pick">Kies een bestand</button>
+                <span id="image-name"></span>
+            </div>
+            <label class="field"><span data-i18n="imageDialog.src">Of een adres</span><input id="image-src" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://"></label>
+            <label class="field"><span data-i18n="imageDialog.alt">Beschrijving</span><input id="image-alt" type="text" autocomplete="off"></label>
+            <p id="image-error" class="field-error" role="alert"></p>
+            <div class="dialog-actions">
+                <button id="image-cancel" type="button" class="toolbar-button" data-i18n="dialog.cancel">Annuleren</button>
+                <button type="submit" class="toolbar-button primary" data-i18n="dialog.ok">Toepassen</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div id="table-picker" class="menu table-picker" role="dialog" data-i18n-label="table.pick" hidden>
+        <div id="table-grid" class="table-grid"></div>
+        <p id="table-size" role="status"></p>
+    </div>
+
     <dialog id="discard-dialog" class="dialog" aria-labelledby="discard-title">
         <h2 id="discard-title">Wijzigingen niet opgeslagen</h2>
         <p id="discard-text"></p>
@@ -187,12 +304,15 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <script src="i18n.js?v=2026-12-30"></script>
-    <script src="word-import.js?v=2026-12-30"></script>
-    <script src="word-export.js?v=2026-12-30"></script>
-    <script src="pdf-import.js?v=2026-12-30"></script>
-    <script src="anonymize.js?v=2026-12-30"></script>
-    <script src="app.js?v=2026-12-30"></script>
-    <script src="anonymize-ui.js?v=2026-12-30"></script>
+    <script src="i18n.js?v=2026-12-30b"></script>
+    <script src="word-import.js?v=2026-12-30b"></script>
+    <script src="word-export.js?v=2026-12-30b"></script>
+    <script src="pdf-import.js?v=2026-12-30b"></script>
+    <script src="anonymize.js?v=2026-12-30b"></script>
+    <script src="editor-model.js?v=2026-12-30b"></script>
+    <script src="editor.js?v=2026-12-30b"></script>
+    <script src="ribbon.js?v=2026-12-30b"></script>
+    <script src="app.js?v=2026-12-30b"></script>
+    <script src="anonymize-ui.js?v=2026-12-30b"></script>
 </body>
 </html>

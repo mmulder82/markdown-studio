@@ -30,12 +30,7 @@
             'sidebar.recentEmpty': 'Nog geen bestanden geopend',
 
             'toolbar.copy': 'Kopiëren',
-            'toolbar.copyTitle': 'Kopieer de Markdown, bijvoorbeeld om in een AI-chat te plakken',
             'toolbar.copied': 'Gekopieerd!',
-            'toolbar.viewTitle': 'Weergave wisselen (Cmd/Ctrl+E)',
-            'toolbar.view.editor': 'Editor',
-            'toolbar.view.preview': 'Voorbeeld',
-            'toolbar.view.split': 'Naast elkaar',
             'toolbar.save': 'Opslaan',
             'toolbar.saveTitle': 'Opslaan (Cmd/Ctrl+S)',
             'toolbar.saved': 'Opgeslagen!',
@@ -77,8 +72,6 @@
             'discard.stay': 'Terug naar het document',
             'discard.go': 'Doorgaan zonder opslaan',
 
-            'anon.button': 'Anonimiseren',
-            'anon.buttonTitle': 'Zoek persoonsgegevens en vervang ze, bijvoorbeeld vóór je de tekst in een AI-chat plakt',
             'anon.title': 'Anonimiseren',
             'anon.intro': 'De gemarkeerde gegevens worden vervangen. Kijk de tekst zelf na: automatisch herkennen mist altijd iets, vooral namen. Selecteer een gemist woord in de tekst om het toe te voegen.',
             'anon.addPlaceholder': 'Zelf een woord of naam toevoegen',
@@ -106,7 +99,6 @@
 
             'drop.title': 'Sleep een .md-, Word- of PDF-bestand hierheen',
             'drop.text': 'Word-documenten (.docx) en PDF\'s worden omgezet naar Markdown, zodat AI ze makkelijk kan lezen.<br>Dat gebeurt in je eigen browser: het document wordt nergens naartoe gestuurd.',
-            'editor.placeholder': 'Begin met typen... Gebruik Markdown-syntax voor opmaak.',
             'file.untitled': 'Naamloos.md',
             'picker.markdown': 'Markdown-bestanden',
             'picker.documents': 'Word-documenten en PDF\'s',
@@ -140,33 +132,116 @@
             'date.hours': '{n} uur geleden',
             'date.days': '{n} dagen geleden',
 
-            'newDoc': `# Nieuw document
-
-Welkom! Begin hier met schrijven...
-
-## Voorbeelden
-
-### Opmaak
-- **Vetgedrukte tekst**
-- *Cursieve tekst*
-- ~~Doorgestreepte tekst~~
-
-### Code
-Inline code: \`const x = 5;\`
-
-Codeblok:
-\`\`\`javascript
-function hallo() {
-    console.log("Hallo!");
-}
-\`\`\`
-
-### Links
-[Klik hier](https://example.com)
-
-### Afbeeldingen
-![Alt-tekst](afbeelding-url.jpg)
-`,
+            'tabs.label': 'Lint',
+            'tab.file': 'Bestand',
+            'tab.start': 'Start',
+            'tab.insert': 'Invoegen',
+            'tab.view': 'Beeld',
+            'tab.table': 'Tabel',
+            'group.font': 'Tekst',
+            'group.paragraph': 'Alinea',
+            'group.styles': 'Stijlen',
+            'group.share': 'Delen',
+            'group.table': 'Tabel',
+            'group.media': 'Media en links',
+            'group.text': 'Tekstonderdelen',
+            'group.rows': 'Rijen',
+            'group.cols': 'Kolommen',
+            'group.align': 'Kolom uitlijnen',
+            'group.views': 'Weergave',
+            'group.width': 'Pagina',
+            'style.paragraph': 'Standaard',
+            'style.h1': 'Kop 1',
+            'style.h2': 'Kop 2',
+            'style.h3': 'Kop 3',
+            'style.h4': 'Kop 4',
+            'style.paragraph.title': 'Gewone tekst (Mod+Alt+0)',
+            'style.h1.title': 'Kop 1 (Mod+Alt+1)',
+            'style.h2.title': 'Kop 2 (Mod+Alt+2)',
+            'style.h3.title': 'Kop 3 (Mod+Alt+3)',
+            'style.h4.title': 'Kop 4 (Mod+Alt+4)',
+            'rib.undo.title': 'Ongedaan maken (Mod+Z)',
+            'rib.redo.title': 'Opnieuw (Mod+Shift+Z)',
+            'rib.bold.title': 'Vet (Mod+B)',
+            'rib.italic.title': 'Cursief (Mod+I)',
+            'rib.strike.title': 'Doorhalen (Mod+Shift+X)',
+            'rib.code.title': 'Code',
+            'rib.clear.title': 'Opmaak wissen',
+            'rib.bullet.title': 'Opsomming (Mod+Shift+8)',
+            'rib.ordered.title': 'Nummering (Mod+Shift+7)',
+            'rib.task.title': 'Takenlijst met vinkjes',
+            'rib.outdent.title': 'Minder inspringen (Shift+Tab)',
+            'rib.indent.title': 'Meer inspringen (Tab)',
+            'rib.quote.title': 'Citaat',
+            'rib.copy': 'Kopiëren',
+            'rib.copy.title': 'Kopieer de Markdown, bijvoorbeeld om in een AI-chat te plakken',
+            'rib.anon': 'Anonimiseren',
+            'rib.anon.title': 'Zoek persoonsgegevens en vervang ze, bijvoorbeeld vóór je de tekst in een AI-chat plakt',
+            'rib.table': 'Tabel',
+            'rib.table.title': 'Tabel invoegen',
+            'rib.image': 'Afbeelding',
+            'rib.image.title': 'Afbeelding invoegen of de gekozen afbeelding aanpassen',
+            'rib.link': 'Koppeling',
+            'rib.link.title': 'Koppeling (Mod+K)',
+            'rib.footnote': 'Voetnoot',
+            'rib.footnote.title': 'Voetnoot invoegen',
+            'rib.codeblock': 'Codeblok',
+            'rib.codeblock.title': 'Codeblok',
+            'rib.rule': 'Lijn',
+            'rib.rule.title': 'Scheidingslijn invoegen',
+            'rib.rowBefore': 'Erboven',
+            'rib.rowBefore.title': 'Rij erboven invoegen',
+            'rib.rowAfter': 'Eronder',
+            'rib.rowAfter.title': 'Rij eronder invoegen (Tab in de laatste cel)',
+            'rib.rowDelete': 'Verwijderen',
+            'rib.rowDelete.title': 'Rij verwijderen',
+            'rib.colBefore': 'Links',
+            'rib.colBefore.title': 'Kolom links invoegen',
+            'rib.colAfter': 'Rechts',
+            'rib.colAfter.title': 'Kolom rechts invoegen',
+            'rib.colDelete': 'Verwijderen',
+            'rib.colDelete.title': 'Kolom verwijderen',
+            'rib.alignLeft.title': 'Kolom links uitlijnen',
+            'rib.alignCenter.title': 'Kolom centreren',
+            'rib.alignRight.title': 'Kolom rechts uitlijnen',
+            'rib.tableDelete': 'Tabel verwijderen',
+            'rib.tableDelete.title': 'Hele tabel verwijderen',
+            'rib.visual': 'Opgemaakt',
+            'rib.visual.title': 'Schrijven zoals in Word (Mod+E)',
+            'rib.markdown': 'Markdown',
+            'rib.markdown.title': 'De Markdown zelf bewerken (Mod+E)',
+            'rib.split': 'Naast elkaar',
+            'rib.split.title': 'Links de Markdown, rechts het voorbeeld',
+            'rib.wide': 'Volle breedte',
+            'rib.wide.title': 'Gebruik de hele breedte van het venster, handig bij brede tabellen',
+            'view.label': 'Weergave',
+            'view.visual': 'Opgemaakt',
+            'view.markdown': 'Markdown',
+            'view.switchTitle': 'Wisselen tussen opgemaakt en Markdown (Mod+E)',
+            'visual.task': 'Taak afgerond',
+            'visual.raw': 'Dit deel wijzig je in de Markdown-weergave',
+            'file.back': 'Terug naar het document',
+            'status.word': '{n} woord',
+            'status.words': '{n} woorden',
+            'table.pick': 'Kies het aantal rijen en kolommen',
+            'table.size': '{rows} rijen × {cols} kolommen',
+            'linkDialog.title': 'Koppeling',
+            'linkDialog.text': 'Tekst',
+            'linkDialog.href': 'Adres',
+            'linkDialog.remove': 'Koppeling verwijderen',
+            'linkDialog.invalid': 'Vul een geldig adres in, bijvoorbeeld https://voorbeeld.nl.',
+            'imageDialog.title': 'Afbeelding',
+            'imageDialog.intro': 'Een afbeelding van je computer komt in het Markdown-bestand zelf te staan. Het bestand wordt daardoor groter.',
+            'imageDialog.pick': 'Kies een bestand',
+            'imageDialog.src': 'Of een adres',
+            'imageDialog.alt': 'Beschrijving, voor wie de afbeelding niet kan zien',
+            'imageDialog.embedded': 'Afbeelding in dit bestand',
+            'imageDialog.invalid': 'Kies een bestand of vul een geldig adres in.',
+            'imageDialog.unreadable': 'Deze afbeelding kon niet worden gelezen.',
+            'dialog.ok': 'Toepassen',
+            'editor.placeholder': 'Begin met typen…',
+            'editor.placeholderMd': 'Begin met typen. Gebruik Markdown voor de opmaak.',
+            'editor.visualLabel': 'Document',
         },
 
         en: {
@@ -185,12 +260,7 @@ function hallo() {
             'sidebar.recentEmpty': 'No files opened yet',
 
             'toolbar.copy': 'Copy',
-            'toolbar.copyTitle': 'Copy the Markdown, for example to paste into an AI chat',
             'toolbar.copied': 'Copied!',
-            'toolbar.viewTitle': 'Toggle view (Cmd/Ctrl+E)',
-            'toolbar.view.editor': 'Editor',
-            'toolbar.view.preview': 'Preview',
-            'toolbar.view.split': 'Split',
             'toolbar.save': 'Save',
             'toolbar.saveTitle': 'Save (Cmd/Ctrl+S)',
             'toolbar.saved': 'Saved!',
@@ -232,8 +302,6 @@ function hallo() {
             'discard.stay': 'Back to the document',
             'discard.go': 'Continue without saving',
 
-            'anon.button': 'Anonymise',
-            'anon.buttonTitle': 'Find personal data and replace it, for example before you paste the text into an AI chat',
             'anon.title': 'Anonymise',
             'anon.intro': 'The highlighted data will be replaced. Check the text yourself: automatic detection always misses something, names in particular. Select a missed word in the text to add it.',
             'anon.addPlaceholder': 'Add a word or name yourself',
@@ -261,7 +329,6 @@ function hallo() {
 
             'drop.title': 'Drop a .md, Word or PDF file here',
             'drop.text': 'Word documents (.docx) and PDFs are converted to Markdown, so AI can read them easily.<br>This happens in your own browser: the document is never sent anywhere.',
-            'editor.placeholder': 'Start typing... Use Markdown syntax for formatting.',
             'file.untitled': 'Untitled.md',
             'picker.markdown': 'Markdown files',
             'picker.documents': 'Word documents and PDFs',
@@ -295,33 +362,116 @@ function hallo() {
             'date.hours': '{n} hours ago',
             'date.days': '{n} days ago',
 
-            'newDoc': `# New document
-
-Welcome! Start writing here...
-
-## Examples
-
-### Formatting
-- **Bold text**
-- *Italic text*
-- ~~Strikethrough text~~
-
-### Code
-Inline code: \`const x = 5;\`
-
-Code block:
-\`\`\`javascript
-function hello() {
-    console.log("Hello!");
-}
-\`\`\`
-
-### Links
-[Click here](https://example.com)
-
-### Images
-![Alt text](image-url.jpg)
-`,
+            'tabs.label': 'Ribbon',
+            'tab.file': 'File',
+            'tab.start': 'Home',
+            'tab.insert': 'Insert',
+            'tab.view': 'View',
+            'tab.table': 'Table',
+            'group.font': 'Text',
+            'group.paragraph': 'Paragraph',
+            'group.styles': 'Styles',
+            'group.share': 'Share',
+            'group.table': 'Table',
+            'group.media': 'Media and links',
+            'group.text': 'Text elements',
+            'group.rows': 'Rows',
+            'group.cols': 'Columns',
+            'group.align': 'Align column',
+            'group.views': 'View',
+            'group.width': 'Page',
+            'style.paragraph': 'Normal',
+            'style.h1': 'Heading 1',
+            'style.h2': 'Heading 2',
+            'style.h3': 'Heading 3',
+            'style.h4': 'Heading 4',
+            'style.paragraph.title': 'Normal text (Mod+Alt+0)',
+            'style.h1.title': 'Heading 1 (Mod+Alt+1)',
+            'style.h2.title': 'Heading 2 (Mod+Alt+2)',
+            'style.h3.title': 'Heading 3 (Mod+Alt+3)',
+            'style.h4.title': 'Heading 4 (Mod+Alt+4)',
+            'rib.undo.title': 'Undo (Mod+Z)',
+            'rib.redo.title': 'Redo (Mod+Shift+Z)',
+            'rib.bold.title': 'Bold (Mod+B)',
+            'rib.italic.title': 'Italic (Mod+I)',
+            'rib.strike.title': 'Strikethrough (Mod+Shift+X)',
+            'rib.code.title': 'Code',
+            'rib.clear.title': 'Clear formatting',
+            'rib.bullet.title': 'Bulleted list (Mod+Shift+8)',
+            'rib.ordered.title': 'Numbered list (Mod+Shift+7)',
+            'rib.task.title': 'Task list with checkboxes',
+            'rib.outdent.title': 'Decrease indent (Shift+Tab)',
+            'rib.indent.title': 'Increase indent (Tab)',
+            'rib.quote.title': 'Quote',
+            'rib.copy': 'Copy',
+            'rib.copy.title': 'Copy the Markdown, for example to paste into an AI chat',
+            'rib.anon': 'Anonymise',
+            'rib.anon.title': 'Find personal data and replace it, for example before you paste the text into an AI chat',
+            'rib.table': 'Table',
+            'rib.table.title': 'Insert table',
+            'rib.image': 'Image',
+            'rib.image.title': 'Insert an image or change the selected image',
+            'rib.link': 'Link',
+            'rib.link.title': 'Link (Mod+K)',
+            'rib.footnote': 'Footnote',
+            'rib.footnote.title': 'Insert footnote',
+            'rib.codeblock': 'Code block',
+            'rib.codeblock.title': 'Code block',
+            'rib.rule': 'Line',
+            'rib.rule.title': 'Insert horizontal line',
+            'rib.rowBefore': 'Above',
+            'rib.rowBefore.title': 'Insert row above',
+            'rib.rowAfter': 'Below',
+            'rib.rowAfter.title': 'Insert row below (Tab in the last cell)',
+            'rib.rowDelete': 'Delete',
+            'rib.rowDelete.title': 'Delete row',
+            'rib.colBefore': 'Left',
+            'rib.colBefore.title': 'Insert column left',
+            'rib.colAfter': 'Right',
+            'rib.colAfter.title': 'Insert column right',
+            'rib.colDelete': 'Delete',
+            'rib.colDelete.title': 'Delete column',
+            'rib.alignLeft.title': 'Align column left',
+            'rib.alignCenter.title': 'Centre column',
+            'rib.alignRight.title': 'Align column right',
+            'rib.tableDelete': 'Delete table',
+            'rib.tableDelete.title': 'Delete the whole table',
+            'rib.visual': 'Formatted',
+            'rib.visual.title': 'Write as in Word (Mod+E)',
+            'rib.markdown': 'Markdown',
+            'rib.markdown.title': 'Edit the Markdown itself (Mod+E)',
+            'rib.split': 'Side by side',
+            'rib.split.title': 'Markdown on the left, preview on the right',
+            'rib.wide': 'Full width',
+            'rib.wide.title': 'Use the full width of the window, useful for wide tables',
+            'view.label': 'View',
+            'view.visual': 'Formatted',
+            'view.markdown': 'Markdown',
+            'view.switchTitle': 'Switch between formatted and Markdown (Mod+E)',
+            'visual.task': 'Task done',
+            'visual.raw': 'Change this part in the Markdown view',
+            'file.back': 'Back to the document',
+            'status.word': '{n} word',
+            'status.words': '{n} words',
+            'table.pick': 'Choose the number of rows and columns',
+            'table.size': '{rows} rows × {cols} columns',
+            'linkDialog.title': 'Link',
+            'linkDialog.text': 'Text',
+            'linkDialog.href': 'Address',
+            'linkDialog.remove': 'Remove link',
+            'linkDialog.invalid': 'Enter a valid address, for example https://example.com.',
+            'imageDialog.title': 'Image',
+            'imageDialog.intro': 'An image from your computer is stored inside the Markdown file. This makes the file larger.',
+            'imageDialog.pick': 'Choose a file',
+            'imageDialog.src': 'Or an address',
+            'imageDialog.alt': 'Description, for people who cannot see the image',
+            'imageDialog.embedded': 'Image in this file',
+            'imageDialog.invalid': 'Choose a file or enter a valid address.',
+            'imageDialog.unreadable': 'This image could not be read.',
+            'dialog.ok': 'Apply',
+            'editor.placeholder': 'Start typing…',
+            'editor.placeholderMd': 'Start typing. Use Markdown for formatting.',
+            'editor.visualLabel': 'Document',
         },
     };
 
