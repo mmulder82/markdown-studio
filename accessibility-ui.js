@@ -101,8 +101,11 @@
         for (const kind of ['auto', 'self', 'site', 'none']) {
             const items = Accessibility.CRITERIA.filter((c) => c.kind === kind);
             const ul = el('ul');
-            items.forEach((c) => ul.append(el('li', { textContent: nameOf(c) })));
-            box.append(el('h4', { textContent: `${t(`a11y.kind.${kind}`)} (${items.length})` }), ul);
+            const how = (c) => (kind === 'self' || kind === 'site' ? [el('span', { className: 'a11y-how', textContent: t(`a11y.how.${c.id}`) })] : []);
+            items.forEach((c) => ul.append(el('li', {}, nameOf(c), ...how(c))));
+            box.append(el('h4', { textContent: `${t(`a11y.kind.${kind}`)} (${items.length})` }));
+            if (kind === 'site' || kind === 'none') box.append(el('p', { className: 'a11y-hint', textContent: t(`a11y.kind.${kind}.hint`) }));
+            box.append(ul);
         }
         return box;
     }

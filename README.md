@@ -81,7 +81,7 @@ Vink **Afbeeldingen meenemen** aan om de afbeeldingen uit een Word-document te b
 3. Loop daarna **Zelf beoordelen** langs.
 
 - De app zoekt naar afbeeldingen zonder goede beschrijving, een onlogische kopvolgorde, vette tekst die een kop lijkt, nagemaakte lijsten, tabellen zonder kopregel, onduidelijke linkteksten, verwijzingen naar kleur of plek, video's, bewegende afbeeldingen, een andere taal en een ontbrekende documentnaam.
-- **Geen meldingen betekent niet dat het document voldoet.** Een computer kan maar een deel beoordelen. Onder *Alle 55 succescriteria* staat waar de app naar zoekt, wat je zelf nakijkt en wat afhangt van de website of het programma waar je publiceert.
+- **Geen meldingen betekent niet dat het document voldoet.** Een computer kan maar een deel beoordelen. Onder *Alle 55 criteria, en hoe je ze controleert* staat waar de app naar zoekt, hoe je de rest zelf nakijkt en wat afhangt van de website of het programma waar je publiceert.
 - Afgevinkte meldingen onthoudt de app tot je een ander document opent. Ze komen niet in het bestand.
 - De controle gaat over de tekst in Markdown Studio, niet over een Word-document of PDF die je daarna elders bewerkt.
 

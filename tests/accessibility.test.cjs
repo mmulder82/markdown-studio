@@ -42,6 +42,7 @@ test('elke melding heeft een tekst in beide talen', async () => {
     for (const lang of ['nl', 'en']) {
         const gaps = await page.evaluate(([l, names]) => { I18n.setLanguage(l); return names.flatMap((n) => [`a11y.${n}`, `a11y.${n}.help`]).filter((k) => t(k) === k); }, [lang, used]);
         assert.deepEqual(gaps, [], lang);
+        assert.deepEqual(await page.evaluate(() => Accessibility.CRITERIA.filter((c) => c.kind === 'self' || c.kind === 'site').map((c) => `a11y.how.${c.id}`).filter((k) => t(k) === k)), [], lang);
     }
 });
 
@@ -137,4 +138,21 @@ test('een ander document begint zonder afgevinkte meldingen, en het paneel wordt
     await page.waitForFunction(() => document.querySelectorAll('.a11y-card').length === 1);
     await page.emulateMedia({ media: 'print' });
     assert.equal(await page.isVisible('#a11y-panel'), false);
+});
+
+test('knoppen en links halen contrast 4,5 op 1, licht en donker', async () => {
+    await load('# Nota\n\nLees de [planning voor 2027](https://a.nl).\n');
+    for (const theme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme: theme });
+        await page.waitForTimeout(400); // de overgang van kleuren
+        const ratios = await page.evaluate(() => {
+            const rgb = (s) => s.match(/[\d.]+/g).map(Number);
+            const lum = (c) => { const [r, g, b] = rgb(c).map((x) => { const v = x / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+            const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+            const save = getComputedStyle(document.getElementById('save-file'));
+            const link = getComputedStyle(document.querySelector('#visual-editor a'));
+            return [ratio(save.color, save.backgroundColor), ratio(link.color, getComputedStyle(document.getElementById('visual-editor')).backgroundColor)];
+        });
+        assert.ok(ratios.every((r) => r >= 4.5), `${theme}: ${ratios}`);
+    }
 });

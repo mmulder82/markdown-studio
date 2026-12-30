@@ -80,7 +80,7 @@ Tick **Include images** to keep the images from a Word document. They are refere
 3. Then go through **Judge yourself**.
 
 - The app looks for images without a proper description, skipped heading levels, bold text that looks like a heading, fake lists, tables without a header row, vague link texts, references to colour or position, videos, moving images, a different language and a missing document name.
-- **No items does not mean the document meets the standard.** A computer can only judge part of it. *All 55 success criteria* shows what the app looks for, what you check yourself and what depends on the website or program where you publish.
+- **No items does not mean the document meets the standard.** A computer can only judge part of it. *All 55 criteria, and how to check them* shows what the app looks for, how to check the rest yourself and what depends on the website or program where you publish.
 - The app remembers items marked as fine until you open another document. They are not stored in the file.
 - The check covers the text in Markdown Studio, not a Word document or PDF that you edit elsewhere afterwards.
 
