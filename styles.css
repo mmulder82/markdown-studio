@@ -1019,7 +1019,9 @@ body.dark-mode .segmented button[aria-pressed=true] { background-color: #48484c;
 
 .markdown-content .raw-block, .markdown-content .raw-inline { color: var(--text-secondary); border: 1px dashed var(--border-color); background: none; font-family: 'SF Mono', Monaco, Consolas, monospace; font-size: 12px; }
 .markdown-content .raw-block { padding: 8px 12px; margin: 16px 0; max-height: 160px; overflow: auto; }
-.markdown-content .raw-block.comment { border: none; padding: 0; margin: 0 0 8px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.75; }
+/* Opmerkingen staan niet in beeld, net als in het voorbeeld. Kies je er een (met Backspace of de pijltjes), dan zie je hem wel. */
+.markdown-content .comment:not(.ProseMirror-selectednode) { height: 0; padding: 0; margin: 0; border: none; overflow: hidden; }
+.markdown-content .raw-inline.comment:not(.ProseMirror-selectednode) { display: none; }
 .markdown-content .footnote-ref { font-size: 0.75em; line-height: 0; color: var(--accent-text); padding: 0 1px; }
 .markdown-content .footnote-def { font-size: 0.88em; margin-bottom: 6px; color: var(--text-secondary); }
 .markdown-content .footnote-def sup { margin-right: 4px; color: var(--accent-text); }

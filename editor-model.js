@@ -108,7 +108,7 @@
                 parseDOM: [{ tag: 'sup.footnote-ref', getAttrs: (dom) => ({ label: dom.textContent }) }],
                 toDOM: (node) => ['sup', { class: 'footnote-ref' }, node.attrs.label],
             },
-            html_inline: { inline: true, group: 'inline', atom: true, attrs: { raw: {} }, toDOM: (node) => ['code', { class: 'raw-inline' }, node.attrs.raw] },
+            html_inline: { inline: true, group: 'inline', atom: true, attrs: { raw: {} }, toDOM: (node) => ['code', { class: `raw-inline${/^<!--/.test(node.attrs.raw) ? ' comment' : ''}` }, node.attrs.raw] },
         },
         marks: {
             link: {

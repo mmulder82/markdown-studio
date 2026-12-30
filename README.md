@@ -97,7 +97,7 @@ Staat deze pagina op hetzelfde websiteadres als de [Informatiemanagement-tool](h
 - Typen in Markdown kan ook in de opgemaakte weergave: `## ` wordt een kop, `- ` een opsomming, `[ ] ` in een opsomming een taak en `**vet**` wordt vet.
 - Plakken uit Word of van een website houdt koppen, lijsten, tabellen en links. Geplakte Markdown wordt meteen opgemaakt.
 - Een afbeelding van je computer komt in het `.md`-bestand zelf te staan. Grote foto's worden verkleind.
-- HTML en opmerkingen in een bestand zie je als code. Die wijzig je in de Markdown-weergave.
+- HTML in een bestand zie je als code; opmerkingen (`<!-- … -->`) staan niet in beeld maar blijven wel bewaard. Beide wijzig je in de Markdown-weergave.
 - Een link openen: Cmd/Ctrl ingedrukt houden en klikken.
 - **Nieuw bestand**: begin met een leeg document.
 - **Open MD-bestand**, of sleep een `.md`-bestand in het venster.

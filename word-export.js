@@ -86,7 +86,6 @@
                     case 'del': out.push(...await inline(tok.tokens, { ...style, strike: true })); break;
                     case 'codespan': out.push(run(tok.text, { font: MONO, size: 20 })); break; // text is hier al HTML-tekst
                     case 'br': out.push(new D.TextRun({ break: 1 })); break;
-                    case 'html': out.push(/^<br\s*\/?>$/i.test(tok.raw) ? new D.TextRun({ break: 1 }) : run(tok.raw)); break;
                     case 'link': {
                         const children = await inline(tok.tokens, { ...style, style: 'Hyperlink' });
                         let url = null;
@@ -103,6 +102,12 @@
                         else out.push(run(`[${labels.image}${alt ? `: ${alt}` : ''}]`, { italics: true }));
                         break;
                     }
+                    case 'html': // net als in het voorbeeld: <br> is een nieuwe regel, opmerkingen vallen weg
+                        tok.raw.replace(/<!--[\s\S]*?-->/g, '').split(/<br\s*\/?>/i).forEach((s, i) => {
+                            if (i) out.push(new D.TextRun({ break: 1 }));
+                            if (s) out.push(run(s));
+                        });
+                        break;
                     case 'escape': out.push(run(tok.raw.slice(1))); break;
                     case 'text':
                         if (tok.tokens) { out.push(...await inline(tok.tokens, style)); break; }
@@ -210,7 +215,11 @@
                         }
                         break;
                     case 'hr': out.push(new D.Paragraph({ border: { bottom: { style: D.BorderStyle.SINGLE, size: 6, color: 'BFC5CD', space: 1 } }, children: [] })); break;
-                    case 'html': out.push(new D.Paragraph({ ...base, children: await inline([{ type: 'text', raw: tok.raw.trim() }]) })); break;
+                    case 'html': {
+                        const children = await inline([{ type: 'html', raw: tok.raw.trim() }]);
+                        if (children.length) out.push(new D.Paragraph({ ...base, children }));
+                        break;
+                    }
                     default: out.push(new D.Paragraph({ ...base, children: await inline(tok.tokens || [tok]) }));
                 }
             }

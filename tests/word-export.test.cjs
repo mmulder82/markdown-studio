@@ -109,3 +109,37 @@ test('afdrukken: alleen het document, ook lang en in donker', async () => {
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(255, 255, 255)');
   await page.context().close();
 });
+
+test('regeleinde in een tabelcel en opmerkingen: goed in het voorbeeld en in Word', async () => {
+  const page = await open();
+  await page.click('#new-file');
+  const md = `| Risico | Maatregel |\n| --- | --- |\n| **Datalekken**<br>*Het lekken* | **a)** Eén<br/>Twee<BR> **b)** Drie |\n\nTekst <!-- stil --> verder <b onclick="x()">vet</b>\n\n<!-- Afbeeldingen (ingebed) -->\n[img1]: data:image/png;base64,${PNG}\n`;
+  await page.click('#tab-view');
+  await page.click('#view-split');
+  await page.fill('#markdown-editor', md);
+  await page.waitForSelector('#content td br', { state: 'attached' });
+  const text = await page.innerText('#content');
+  assert.equal(await page.locator('#content td br').count(), 3);
+  assert.doesNotMatch(text, /<br|<!--|ingebed|stil/i);
+  assert.match(text, /Datalekken\nHet lekken/);
+  // Andere HTML blijft gewone tekst
+  assert.match(text, /<b onclick="x\(\)">vet<\/b>/);
+  assert.equal(await page.locator('#content b').count(), 0);
+
+  // Ook opgemaakt: regeleinden wel, opmerkingen niet
+  await page.click('#view-visual');
+  assert.equal(await page.locator('#visual-editor td br:not(.ProseMirror-trailingBreak)').count(), 3);
+  assert.doesNotMatch(await page.innerText('#visual-editor'), /stil/);
+  assert.equal(await page.locator('#visual-editor .raw-block.comment').evaluate((e) => e.offsetHeight), 0);
+
+  const { bytes } = await exportWord(page, md);
+  await page.context().close();
+  const p2 = await open();
+  await p2.setInputFiles('#file-input', { name: 'x.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: bytes });
+  await p2.waitForFunction(() => /Datalekken/.test(document.getElementById('markdown-editor').value));
+  const back = await p2.inputValue('#markdown-editor');
+  assert.match(back, /\*\*Datalekken\*\*<br>\*Het lekken\*/);
+  assert.match(back, /Eén<br>Twee<br> ?\*\*b\)\*\* Drie/);
+  assert.doesNotMatch(back, /ingebed|stil/);
+  await p2.context().close();
+});

@@ -96,7 +96,7 @@ When this page is served from the same web address as the [Informatiemanagement 
 - You can type Markdown in the formatted view as well: `## ` becomes a heading, `- ` a bulleted list, `[ ] ` in a list a task and `**bold**` becomes bold.
 - Pasting from Word or a website keeps headings, lists, tables and links. Pasted Markdown is formatted straight away.
 - An image from your computer is stored inside the `.md` file. Large photos are scaled down.
-- HTML and comments in a file are shown as code. Change those in the Markdown view.
+- HTML in a file is shown as code; comments (`<!-- … -->`) are not shown but are kept. Change both in the Markdown view.
 - To open a link, hold Cmd/Ctrl and click.
 - **New file**: start with an empty document.
 - **Open MD file**, or drop a `.md` file into the window.

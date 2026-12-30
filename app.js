@@ -75,10 +75,11 @@ function isRemoteUrl(href) {
 }
 marked.use({
     renderer: {
-        // Een regeleinde als <br> is veilig en komt in tabellen veel voor; andere HTML tonen we als tekst
+        // HTML blijft zichtbaar als tekst, op twee dingen na: <br> is een nieuwe regel (zo staan
+        // regeleinden in een tabelcel) en een opmerking (<!-- … -->) hoort niet in beeld.
         html(html) {
-            const text = typeof html === 'object' ? html.text : html;
-            return EditorModel.BR.test(text.trim()) ? '<br>' : escapeHtml(text);
+            const text = (typeof html === 'object' ? html.text : html).replace(/<!--[\s\S]*?-->/g, '');
+            return escapeHtml(text).replace(/&lt;br\s*\/?&gt;/gi, '<br>');
         },
         link(href, title, text) {
             if (!isSafeUrl(href)) return text;
