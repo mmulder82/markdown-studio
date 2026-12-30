@@ -1,6 +1,11 @@
 // Versienummer en wat er per versie nieuw is. Bij elke nieuwe versie: zet hem hier bovenaan en geef
 // hetzelfde nummer aan elke ?v= in index.html (een test controleert dat).
 const CHANGELOG = [
+    { version: '2.3.0', datum: '2026-12-30', nl: [
+        'Er is nu een help. Klik rechtsboven op het vraagteken of druk op F1. De help opent bij wat je aan het doen bent, en je kunt erin zoeken.',
+    ], en: [
+        'There is now a help window. Click the question mark at the top right or press F1. It opens at what you are working on, and you can search it.',
+    ] },
     { version: '2.2.0', datum: '2026-12-30', nl: [
         'Je ziet nu welke versie van Markdown Studio je gebruikt: onderaan het menu Bestand en rechtsonder bij een document. Klik op het nummer om te lezen wat er nieuw is.',
     ], en: [

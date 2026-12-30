@@ -15,6 +15,7 @@ Schrijf zoals in Word en bewaar als Markdown, en zet Word-documenten en PDF's om
 - ✍️ **Schrijven zoals in Word**: een lint met tabbladen, en tekst die je meteen opgemaakt ziet. Wat je bewaart, is altijd Markdown
 - 👁️ **Weergaven**: opgemaakt, Markdown, of Markdown met het voorbeeld ernaast
 - 🌓 **Donkere modus** en 🇳🇱/🇬🇧 **Nederlands en Engels**
+- ❓ **Help** in de app, met het vraagteken rechtsboven of F1
 - 💻 **Syntax highlighting** voor codeblokken
 - 📚 **Recent geopend** en 🎯 **slepen en neerzetten**
 - 💾 **Opslaan** in je eigen bestand met één klik of met Cmd+S, met een waarschuwing als je iets zou kwijtraken
@@ -127,6 +128,7 @@ Staat deze pagina op hetzelfde websiteadres als de [Informatiemanagement-tool](h
 
 | Toets | Actie |
 | --- | --- |
+| F1 | Help |
 | Cmd/Ctrl + S | Opslaan |
 | Cmd/Ctrl + Shift + S | Opslaan als nieuw bestand |
 | Cmd/Ctrl + E | Wisselen tussen opgemaakt en Markdown |
@@ -186,6 +188,8 @@ Na het installeren in Edge of Chrome:
 | `i18n.js` | Alle teksten in het Nederlands en Engels |
 | `styles.css` | Opmaak, licht en donker |
 | `versie.js` | Versienummer en wat er per versie nieuw is |
+| `help-teksten.js` | De teksten van de help, in het Nederlands en Engels |
+| `help.js` | Het helpvenster, gelijk aan dat van PDF & Beeld Studio |
 | `lib/` | Meegeleverde bibliotheken (zie `lib/VERSIES.md`) |
 
 ## Testen
@@ -196,6 +200,7 @@ De tests staan in `tests/` en draaien bij elke wijziging vanzelf op GitHub. Zelf
 
 1. Zet de versie met datum en uitleg bovenaan in `versie.js`, in het Nederlands en Engels. Een nieuwe functie verhoogt het middelste nummer, een verbetering of herstel het laatste.
 2. Zet hetzelfde nummer achter elke `?v=` in `index.html`. Browsers halen dan meteen de nieuwe bestanden op. Een test controleert of alles gelijk is.
+3. Is er een functie bij gekomen of veranderd, werk dan ook `help-teksten.js` bij.
 
 Je ziet het nummer in de app onderaan het menu **Bestand** en rechtsonder bij een document. Klik erop voor wat er nieuw is.
 

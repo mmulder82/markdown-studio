@@ -14,6 +14,8 @@ const BESTANDEN = [
   'editor.js',
   'favicon.ico',
   'favicon.svg',
+  'help-teksten.js',
+  'help.js',
   'i18n.js',
   'icons/app-192.png',
   'icons/app-512.png',

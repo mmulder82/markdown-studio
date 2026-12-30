@@ -15,6 +15,7 @@ Write as in Word and save as Markdown, and convert Word documents and PDFs to Ma
 - ✍️ **Write as in Word**: a ribbon with tabs, and text that is formatted as you type. What you save is always Markdown
 - 👁️ **Views**: formatted, Markdown, or Markdown with the preview next to it
 - 🌓 **Dark mode** and 🇳🇱/🇬🇧 **Dutch and English**
+- ❓ **Help** in the app, with the question mark at the top right or F1
 - 💻 **Syntax highlighting** for code blocks
 - 📚 **Recently opened** and 🎯 **drag and drop**
 - 💾 **Save** in one click or with Cmd+S, with a warning when you are about to lose work
@@ -126,6 +127,7 @@ When this page is served from the same web address as the [Informatiemanagement 
 
 | Key | Action |
 | --- | --- |
+| F1 | Help |
 | Cmd/Ctrl + S | Save |
 | Cmd/Ctrl + Shift + S | Save as a new file |
 | Cmd/Ctrl + E | Switch between formatted and Markdown |
@@ -181,6 +183,8 @@ After installing in Edge or Chrome you can right-click a `.md`, `.docx` or `.pdf
 | `anonymize-ui.js` | The Anonymise window |
 | `i18n.js` | All texts in Dutch and English |
 | `versie.js` | Version number and what is new in each version |
+| `help-teksten.js` | The help texts, in Dutch and English |
+| `help.js` | The help window, identical to the one in PDF & Beeld Studio |
 | `lib/` | Bundled libraries (see `lib/VERSIES.md`) |
 | `styles.css` | Styling, light and dark |
 
@@ -188,6 +192,7 @@ After installing in Edge or Chrome you can right-click a `.md`, `.docx` or `.pdf
 
 1. Add the version with its date and notes at the top of `versie.js`, in Dutch and English. A new feature raises the middle number, an improvement or fix the last one.
 2. Put the same number after every `?v=` in `index.html`, so browsers fetch the new files right away. A test checks that they match.
+3. If a feature was added or changed, update `help-teksten.js` as well.
 
 The app shows the number at the bottom of the **File** menu and at the bottom right of a document. Click it to see what is new.
 
