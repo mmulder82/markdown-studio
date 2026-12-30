@@ -185,13 +185,19 @@ Na het installeren in Edge of Chrome:
 | `anonymize-ui.js` | Het venster Anonimiseren |
 | `i18n.js` | Alle teksten in het Nederlands en Engels |
 | `styles.css` | Opmaak, licht en donker |
+| `versie.js` | Versienummer en wat er per versie nieuw is |
 | `lib/` | Meegeleverde bibliotheken (zie `lib/VERSIES.md`) |
 
 ## Testen
 
 De tests staan in `tests/` en draaien bij elke wijziging vanzelf op GitHub. Zelf draaien (met Node.js en Playwright): `node --test "tests/*.test.cjs"`.
 
-Verhoog bij een nieuwe versie het nummer achter `?v=` in `index.html`. Browsers halen dan meteen de nieuwe bestanden op.
+## Nieuwe versie uitbrengen
+
+1. Zet de versie met datum en uitleg bovenaan in `versie.js`, in het Nederlands en Engels. Een nieuwe functie verhoogt het middelste nummer, een verbetering of herstel het laatste.
+2. Zet hetzelfde nummer achter elke `?v=` in `index.html`. Browsers halen dan meteen de nieuwe bestanden op. Een test controleert of alles gelijk is.
+
+Je ziet het nummer in de app onderaan het menu **Bestand** en rechtsonder bij een document. Klik erop voor wat er nieuw is.
 
 ## Licentie
 
