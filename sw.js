@@ -32,6 +32,7 @@ const BESTANDEN = [
   'pdf-import.js',
   'ribbon.js',
   'styles.css',
+  'versie.js',
   'word-export.js',
   'word-import.js',
 ];

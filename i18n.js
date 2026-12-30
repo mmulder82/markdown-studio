@@ -67,6 +67,9 @@
             'recent.missing': '"{name}" is niet meer gevonden. Misschien is het verplaatst of verwijderd.',
 
             'dialog.cancel': 'Annuleren',
+            'version.new': 'Wat is nieuw',
+            'version.title': 'Wat is nieuw in versie {v}',
+            'version.close': 'Sluiten',
             'discard.title': 'Wijzigingen niet opgeslagen',
             'discard.text': '"{name}" is nog niet opgeslagen. Ga je door, dan ben je de wijzigingen kwijt.',
             'discard.stay': 'Terug naar het document',
@@ -409,6 +412,9 @@
             'recent.missing': '"{name}" could not be found. It may have been moved or deleted.',
 
             'dialog.cancel': 'Cancel',
+            'version.new': 'What’s new',
+            'version.title': 'What’s new in version {v}',
+            'version.close': 'Close',
             'discard.title': 'Changes not saved',
             'discard.text': '"{name}" has not been saved yet. If you continue, you lose the changes.',
             'discard.stay': 'Back to the document',

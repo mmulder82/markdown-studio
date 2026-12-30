@@ -180,8 +180,16 @@ After installing in Edge or Chrome you can right-click a `.md`, `.docx` or `.pdf
 | `anonymize.js` | Detecting and replacing personal data |
 | `anonymize-ui.js` | The Anonymise window |
 | `i18n.js` | All texts in Dutch and English |
+| `versie.js` | Version number and what is new in each version |
 | `lib/` | Bundled libraries (see `lib/VERSIES.md`) |
 | `styles.css` | Styling, light and dark |
+
+## Releasing a new version
+
+1. Add the version with its date and notes at the top of `versie.js`, in Dutch and English. A new feature raises the middle number, an improvement or fix the last one.
+2. Put the same number after every `?v=` in `index.html`, so browsers fetch the new files right away. A test checks that they match.
+
+The app shows the number at the bottom of the **File** menu and at the bottom right of a document. Click it to see what is new.
 
 ## License
 
