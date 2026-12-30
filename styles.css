@@ -509,7 +509,9 @@ body.dark-mode .segmented button[aria-pressed=true] { background-color: #48484c;
 .version-list ul { padding-left: 18px; font-size: 14px; line-height: 1.45; }
 .version-list li + li { margin-top: 4px; }
 
-/* Help */
+/* Help. De knop is gelijk aan die in de Informatiemanagement-app. */
+.help-button { flex: none; width: 30px; height: 30px; margin-left: 4px; padding: 0; border: 0; border-radius: 50%; background: var(--bg-tertiary); color: var(--text-primary); font: inherit; font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; }
+.help-button:hover { background: var(--fill-hover); }
 .help-dialog { width: min(960px, calc(100vw - 32px)); height: min(760px, calc(100dvh - 32px)); max-height: none; }
 .help-dialog[open] { display: flex; flex-direction: column; }
 .help-head { display: flex; align-items: center; gap: 20px; }
