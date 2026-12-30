@@ -641,6 +641,77 @@
             if (index && dom && dom.scrollIntoView) dom.scrollIntoView({ block: 'center' });
         },
         focus() { view.focus(); },
+
+        // Een plek aanwijzen: selecteren en in het midden van het scherm zetten
+        showRange(from, to) {
+            const { doc } = view.state;
+            const node = doc.nodeAt(from);
+            const single = node && from + node.nodeSize === to && !node.isText;
+            const selection = single && (node.isAtom || !node.childCount) && !node.isTextblock ? PM.NodeSelection.create(doc, from)
+                : PM.TextSelection.between(doc.resolve(from), doc.resolve(to));
+            view.dispatch(view.state.tr.setSelection(selection));
+            view.focus();
+            const { node: dom, offset } = view.domAtPos(selection.from);
+            const target = view.nodeDOM(selection.from) || dom.childNodes[offset] || dom;
+            const box = target.nodeType === 1 ? target : target.parentElement;
+            if (box) box.scrollIntoView({ block: 'center' });
+        },
+        // Dezelfde plek in de Markdown. Binnen een blok zoeken we op de tekst; lukt dat niet, dan het hele blok.
+        markdownRange(from, to) {
+            const { doc } = view.state;
+            const markdown = source.serialize(doc);
+            const index = doc.resolve(from).index(0);
+            const start = source.offsets[index] ?? 0;
+            const end = index + 1 < doc.childCount ? source.offsets[index + 1] ?? markdown.length : markdown.length;
+            const block = markdown.slice(start, end).trimEnd();
+            const node = doc.nodeAt(from);
+            const blockPos = doc.resolve(from).posAtIndex(index, 0);
+            const wanted = node && node.type === N.image ? `![${node.attrs.alt}]` : doc.textBetween(from, to, '\n').split('\n')[0];
+            if (from > blockPos && wanted) {
+                // Het hoeveelste voorkomen in dit blok is het?
+                let nth = 0;
+                if (node && node.type === N.image) doc.nodesBetween(blockPos, from, (n, pos) => { if (pos >= blockPos && pos < from && n.type === N.image && n.attrs.alt === node.attrs.alt) nth++; });
+                else nth = doc.textBetween(blockPos, from, '\n').split(wanted).length - 1;
+                let at = block.indexOf(wanted);
+                while (nth-- > 0 && at >= 0) at = block.indexOf(wanted, at + wanted.length);
+                if (at >= 0) return [start + at, start + at + wanted.length];
+            }
+            return [start, start + block.length];
+        },
+        // Een alinea of kop omzetten naar een kopniveau (0 = gewone tekst). Vet hoort niet in een kop.
+        makeHeading(pos, level) {
+            const { state } = view;
+            const node = state.doc.nodeAt(pos);
+            const tr = state.tr.setNodeMarkup(pos, level ? N.heading : N.paragraph, level ? { level } : null);
+            if (level && node.type === N.paragraph) tr.removeMark(pos, pos + node.nodeSize, M.strong);
+            view.dispatch(tr);
+        },
+        // Alinea's met losse opsommingstekens omzetten naar een echte lijst
+        makeList(from, to, marker) {
+            const { state } = view;
+            const items = [];
+            state.doc.nodesBetween(from, to, (node) => {
+                if (node.type !== N.paragraph) return true;
+                let line = [];
+                const close = () => { if (line.some((n) => !n.isText || n.text.trim())) items.push(line); line = []; };
+                node.forEach((n) => { if (n.type === N.hard_break) close(); else line.push(n); });
+                close();
+                return false;
+            });
+            const nodes = items.map((line) => {
+                const text = line.filter((n) => n.isText).map((n) => n.text).join('');
+                let cut = (marker.exec(text) || [''])[0].length;
+                const content = [];
+                for (const n of line) {
+                    if (!cut || !n.isText) { content.push(n); continue; }
+                    const skip = Math.min(cut, n.text.length);
+                    cut -= skip;
+                    if (skip < n.text.length) content.push(n.cut(skip));
+                }
+                return N.list_item.create(null, N.paragraph.create(null, content));
+            });
+            view.dispatch(state.tr.replaceWith(from, to, N.bullet_list.create(null, nodes)));
+        },
     };
 
     global.VisualEditor = api;

@@ -11,6 +11,7 @@ Schrijf zoals in Word en bewaar als Markdown, en zet Word-documenten en PDF's om
 - 🖼️ **Afbeeldingen meenemen** (optioneel): bewaar de afbeeldingen uit Word in het `.md`-bestand
 - 📋 **Kopiëren voor AI**: kopieer de Markdown met één klik om in een AI-chat te plakken
 - 🕶️ **Anonimiseren**: zoek namen, e-mailadressen, telefoonnummers, BSN's, rekeningnummers en adressen, en vervang ze voordat je de tekst deelt
+- ♿ **Digitoegankelijkheid checken**: zoek naar wat niet voldoet aan WCAG 2.2, niveau A en AA, en los het meteen op
 - ✍️ **Schrijven zoals in Word**: een lint met tabbladen, en tekst die je meteen opgemaakt ziet. Wat je bewaart, is altijd Markdown
 - 👁️ **Weergaven**: opgemaakt, Markdown, of Markdown met het voorbeeld ernaast
 - 🌓 **Donkere modus** en 🇳🇱/🇬🇧 **Nederlands en Engels**
@@ -72,6 +73,17 @@ Vink **Afbeeldingen meenemen** aan om de afbeeldingen uit een Word-document te b
 - Afbeeldingen gaan er altijd uit.
 - Kopieer je met de gewone knop **Kopiëren** en staan er mogelijk persoonsgegevens in, dan zie je een melding.
 - Gegevens weglakken in een PDF doe je in [PDF & Beeld Studio](https://github.com/mmulder82/pdf-beeld-studio).
+
+### Digitoegankelijkheid checken
+
+1. Klik op het tabblad **Start** op **Digitoegankelijkheid checken**. Naast de tekst opent een paneel dat meeloopt terwijl je schrijft.
+2. **Aanpassen** voldoet niet aan WCAG 2.2, niveau A of AA. **Nakijken** kan goed zijn: pas het aan of kies **Klopt zo**. Met **Toon** ga je naar de plek in de tekst. In de opgemaakte weergave lost een knop veel meldingen meteen op.
+3. Loop daarna **Zelf beoordelen** langs.
+
+- De app zoekt naar afbeeldingen zonder goede beschrijving, een onlogische kopvolgorde, vette tekst die een kop lijkt, nagemaakte lijsten, tabellen zonder kopregel, onduidelijke linkteksten, verwijzingen naar kleur of plek, video's, bewegende afbeeldingen, een andere taal en een ontbrekende documentnaam.
+- **Geen meldingen betekent niet dat het document voldoet.** Een computer kan maar een deel beoordelen. Onder *Alle 55 succescriteria* staat waar de app naar zoekt, wat je zelf nakijkt en wat afhangt van de website of het programma waar je publiceert.
+- Afgevinkte meldingen onthoudt de app tot je een ander document opent. Ze komen niet in het bestand.
+- De controle gaat over de tekst in Markdown Studio, niet over een Word-document of PDF die je daarna elders bewerkt.
 
 ### Privacy
 

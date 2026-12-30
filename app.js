@@ -132,6 +132,13 @@ themeToggle.addEventListener('click', () => {
     applyTheme();
 });
 
+// Laat het document van de opgemaakte weergave gelijklopen met het tekstvak
+function syncVisual() {
+    if (markdownEditor.value === visualText) return;
+    VisualEditor.update(markdownEditor.value);
+    visualText = markdownEditor.value;
+}
+
 // Wisselen van weergave. De Markdown in het tekstvak is altijd de bron.
 function setViewMode(mode) {
     const before = viewMode;
@@ -142,10 +149,7 @@ function setViewMode(mode) {
     previewPane.hidden = mode !== 'split';
     if (documentOpen && mode !== before) {
         if (mode === 'visual') {
-            if (markdownEditor.value !== visualText) {
-                VisualEditor.update(markdownEditor.value);
-                visualText = markdownEditor.value;
-            }
+            syncVisual();
             VisualEditor.goToOffset(offset);
         } else {
             if (mode === 'split') updatePreview();
@@ -155,6 +159,12 @@ function setViewMode(mode) {
     }
     updateRemoteBar();
     Ribbon.update();
+    document.dispatchEvent(new CustomEvent('viewchange'));
+}
+
+// Voor onderdelen die meelopen met de tekst, zoals Digitoegankelijkheid checken
+function documentChanged(opened = false) {
+    document.dispatchEvent(new CustomEvent('documentchange', { detail: { opened } }));
 }
 
 function focusEditor() {
@@ -184,6 +194,7 @@ VisualEditor.mount(document.getElementById('visual-editor'), {
         visualText = markdownEditor.value;
         updateUnsaved();
         updateRemoteBar();
+        documentChanged();
     },
     update() { if (documentOpen) Ribbon.update(); },
     editLink: () => Ribbon.openLink(true),
@@ -278,6 +289,7 @@ function showEditor(markdown = '', fileName = t('file.untitled'), { saved = true
     visualPane.scrollTop = 0;
     previewPane.scrollTop = 0;
     focusEditor();
+    documentChanged(true);
 }
 
 // Recent geopend. De browser bewaart een verwijzing naar het bestand (geen inhoud), zodat het met één klik
@@ -778,6 +790,7 @@ let previewTimer = null;
 markdownEditor.addEventListener('input', () => {
     updateUnsaved();
     Ribbon.update();
+    documentChanged();
     clearTimeout(previewTimer);
     if (viewMode !== 'split') return;
     if (markdownEditor.value.length > 200000) {

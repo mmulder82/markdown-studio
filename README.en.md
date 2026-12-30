@@ -11,6 +11,7 @@ Write as in Word and save as Markdown, and convert Word documents and PDFs to Ma
 - 🖼️ **Include images** (optional): keep the images from Word in the `.md` file
 - 📋 **Copy for AI**: copy the Markdown in one click to paste into an AI chat
 - 🕶️ **Anonymise**: find names, email addresses, phone numbers, citizen service numbers (BSN), bank accounts and addresses, and replace them before you share the text
+- ♿ **Check accessibility**: find what does not meet WCAG 2.2, levels A and AA, and fix it straight away
 - ✍️ **Write as in Word**: a ribbon with tabs, and text that is formatted as you type. What you save is always Markdown
 - 👁️ **Views**: formatted, Markdown, or Markdown with the preview next to it
 - 🌓 **Dark mode** and 🇳🇱/🇬🇧 **Dutch and English**
@@ -71,6 +72,17 @@ Tick **Include images** to keep the images from a Word document. They are refere
 - **Automatic detection always misses something**, names in particular. You remain responsible for the final check.
 - Images are always left out.
 - If you use the regular **Copy** button and the text may contain personal data, you get a notice.
+
+### Check accessibility
+
+1. On the **Home** tab, click **Check accessibility**. A panel opens next to the text and keeps up while you write.
+2. **Fix** does not meet WCAG 2.2, level A or AA. **Review** may be fine: change it or choose **This is fine**. **Show** takes you to the place in the text. In the formatted view, a button fixes many items straight away.
+3. Then go through **Judge yourself**.
+
+- The app looks for images without a proper description, skipped heading levels, bold text that looks like a heading, fake lists, tables without a header row, vague link texts, references to colour or position, videos, moving images, a different language and a missing document name.
+- **No items does not mean the document meets the standard.** A computer can only judge part of it. *All 55 success criteria* shows what the app looks for, what you check yourself and what depends on the website or program where you publish.
+- The app remembers items marked as fine until you open another document. They are not stored in the file.
+- The check covers the text in Markdown Studio, not a Word document or PDF that you edit elsewhere afterwards.
 
 ### Privacy
 
