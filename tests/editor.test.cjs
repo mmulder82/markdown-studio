@@ -339,6 +339,19 @@ test('menu Bestand: heen en terug, tabbladen met het toetsenbord', async () => {
     assert.equal(await page.textContent('#tab-insert'), 'Insert');
 });
 
+test('[^9] typen in de tekst van een koppeling wordt geen voetnoot', async () => {
+    await load('Zie [het document](https://voorbeeld.nl).');
+    const zichtbaar = await page.evaluate(() => {
+        const { view } = VisualEditor;
+        view.dispatch(view.state.tr.insertText('[^9]', 8));
+        const voor = view.state.doc.textContent;
+        showEditor(markdownEditor.value, 'x.md');
+        return [voor, VisualEditor.state.doc.textContent];
+    });
+    assert.match(zichtbaar[0], /\[\^9\]/);
+    assert.equal(zichtbaar[1], zichtbaar[0]);
+});
+
 test('willekeurig bewerken: wat je ziet komt na opslaan en openen precies terug', async () => {
     const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
     const problems = await page.evaluate(([bron, bron2]) => {

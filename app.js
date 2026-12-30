@@ -868,20 +868,40 @@ document.addEventListener('dragover', (e) => {
 document.addEventListener('drop', handleDrop);
 
 /* ---- Koppeling met de Informatiemanagement-tool ----
-   De tracker opent deze pagina als <adres>/markdown-studio/#koppeling in een nieuw tabblad en stuurt
-   het Word-document of de PDF mee. Met Terugzetten gaat de Markdown als nieuwe bijlage terug. Berichten gaan
-   alleen tussen vensters op precies hetzelfde websiteadres (zelfde origin); al het andere wordt
-   genegeerd. Het bestand verlaat de browser niet. */
+   De tracker opent deze pagina als <adres>/markdown-studio/#koppeling=<kenmerk> in een nieuw tabblad of in de
+   geïnstalleerde app, en stuurt het Word-document of de PDF mee. Met Terugzetten gaat de Markdown als nieuwe
+   bijlage terug. Berichten gaan over een BroadcastChannel met dat eenmalige, geheime kenmerk in de naam, dus
+   alleen tussen vensters op precies hetzelfde websiteadres (zelfde origin) die het kennen. Zolang de tracker open
+   is, houdt hij een Web Lock met dezelfde naam vast. Een tracker van vóór 4.72.3 opent #koppeling zonder kenmerk
+   en praat via window.opener. Het bestand verlaat de browser niet. */
 const returnBackBtn = document.getElementById('return-back');
 const returnBackLabel = document.getElementById('return-back-label');
 let linkSession = null; // { id } zodra de tracker een bestand heeft gestuurd
 let linkWaitTimer = null;
+let linkReplyTimer = null;
+let trackerWindow = null; // { send(bericht), isOpen() }
+
+function connectTracker(onMessage) {
+    const id = (/^#koppeling=([\w-]{16,64})$/.exec(location.hash) || [])[1];
+    if (id) {
+        const name = 'im-koppeling-' + id;
+        const channel = new BroadcastChannel(name);
+        channel.onmessage = (ev) => onMessage(ev.data);
+        return {
+            send: (message) => channel.postMessage(message),
+            isOpen: async () => !navigator.locks || (await navigator.locks.query()).held.some((lock) => lock.name === name),
+        };
+    }
+    const opener = location.hash === '#koppeling' ? window.opener : null;
+    if (!opener) return null;
+    window.addEventListener('message', (ev) => {
+        if (ev.origin === location.origin && ev.source === opener) onMessage(ev.data);
+    });
+    return { send: (message) => opener.postMessage(message, location.origin), isOpen: async () => !opener.closed };
+}
 
 function initTrackerLink() {
-    if (location.hash !== '#koppeling' || !window.opener) return;
-    window.addEventListener('message', async (ev) => {
-        if (ev.origin !== location.origin || ev.source !== window.opener) return;
-        const d = ev.data;
+    trackerWindow = connectTracker(async (d) => {
         if (!d || typeof d !== 'object' || d.versie !== 1) return;
 
         if (d.type === 'im:open') {
@@ -891,14 +911,15 @@ function initTrackerLink() {
             linkSession = { id: d.sessie, modus: d.modus === 'bewerk' ? 'bewerk' : 'nieuw' };
             await handleLinkedFile(new File([b.bytes], b.naam));
         } else if (d.type === 'im:ontvangen' && linkSession && d.sessie === linkSession.id) {
+            clearTimeout(linkReplyTimer);
             returnBackBtn.disabled = false;
             setReturnLabel();
             if (d.ok) {
                 markSaved(linkSession.sent);
                 const key = d.vervangen ? 'link.saved' : 'link.done';
                 showToast(t(key, { name: d.bestandsnaam || currentFileName }), { duration: 3000 });
-                // Terug naar de Informatiemanagement-tool: tabblad naar voren halen (de browser staat dat
-                // niet altijd toe) en dit tabblad sluiten.
+                // Terug naar de Informatiemanagement-tool: dit venster sluiten. Zonder window.opener kiest de
+                // browser of de computer zelf welk venster naar voren komt.
                 setTimeout(() => {
                     try { window.opener && window.opener.focus(); } catch (_) { /* geblokkeerd */ }
                     window.close();
@@ -906,9 +927,10 @@ function initTrackerLink() {
             } else showToast(t('link.error', { error: d.fout || '?' }), { error: true, duration: 7000 });
         }
     });
+    if (!trackerWindow) return;
     showToast(t('link.waiting'), { duration: 0 });
     linkWaitTimer = setTimeout(() => showToast(t('link.noReply'), { error: true, duration: 8000 }), 15000);
-    window.opener.postMessage({ type: 'mdstudio:klaar', versie: 1 }, location.origin);
+    trackerWindow.send({ type: 'mdstudio:klaar', versie: 1 });
 }
 
 function setReturnLabel() {
@@ -932,19 +954,22 @@ async function handleLinkedFile(file) {
     returnBackBtn.style.display = '';
 }
 
-returnBackBtn.addEventListener('click', () => {
-    if (!linkSession || !window.opener || window.opener.closed) {
+returnBackBtn.addEventListener('click', async () => {
+    returnBackBtn.disabled = true; // meteen, zodat dubbelklikken niet twee keer verstuurt
+    if (!linkSession || !(await trackerWindow.isOpen())) {
+        returnBackBtn.disabled = false;
         showToast(t('link.noReply'), { error: true, duration: 7000 });
         return;
     }
     linkSession.sent = markdownEditor.value;
     const bytes = new TextEncoder().encode(linkSession.sent).buffer;
-    returnBackBtn.disabled = true;
     returnBackLabel.textContent = t('link.sending');
-    window.opener.postMessage(
-        { type: 'mdstudio:resultaat', versie: 1, sessie: linkSession.id, naam: currentFileName, bytes },
-        location.origin, [bytes]
-    );
+    trackerWindow.send({ type: 'mdstudio:resultaat', versie: 1, sessie: linkSession.id, naam: currentFileName, bytes });
+    linkReplyTimer = setTimeout(() => {
+        returnBackBtn.disabled = false;
+        setReturnLabel();
+        showToast(t('link.noReply'), { error: true, duration: 8000 });
+    }, 15000);
 });
 
 // Initialize

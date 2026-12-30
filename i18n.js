@@ -42,7 +42,7 @@
             'link.saved': 'Opgeslagen in de Informatiemanagement-app: {name}',
             'link.done': 'Teruggezet als bijlage: {name}',
             'link.error': 'Terugzetten is niet gelukt: {error}',
-            'link.noReply': 'De Informatiemanagement-app reageert niet. Is het tabblad waar je vandaan kwam nog open?',
+            'link.noReply': 'De Informatiemanagement-app reageert niet. Is het venster waar je vandaan kwam nog open?',
             'link.waiting': 'Wachten op het document uit de Informatiemanagement-app…',
 
             'toolbar.unsaved': 'Niet opgeslagen',
@@ -387,7 +387,7 @@
             'link.saved': 'Saved in the Informatiemanagement app: {name}',
             'link.done': 'Sent back as attachment: {name}',
             'link.error': 'Sending back failed: {error}',
-            'link.noReply': 'The Informatiemanagement app is not responding. Is the tab you came from still open?',
+            'link.noReply': 'The Informatiemanagement app is not responding. Is the window you came from still open?',
             'link.waiting': 'Waiting for the document from the Informatiemanagement app…',
 
             'toolbar.unsaved': 'Not saved',

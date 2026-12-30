@@ -1,6 +1,13 @@
 // Versienummer en wat er per versie nieuw is. Bij elke nieuwe versie: zet hem hier bovenaan en geef
 // hetzelfde nummer aan elke ?v= in index.html (een test controleert dat).
 const CHANGELOG = [
+    { version: '2.3.2', datum: '2026-12-30', nl: [
+        'Open je een bijlage vanuit de Informatiemanagement-app, dan opent die in de geïnstalleerde app als je die hebt, en niet meer in een tabblad.',
+        'Hersteld: tekst als [^9] in een koppeling werd na het opslaan een voetnoot.',
+    ], en: [
+        'When you open an attachment from the Informatiemanagement app, it now opens in the installed app if you have it, instead of in a tab.',
+        'Fixed: text such as [^9] inside a link became a footnote after saving.',
+    ] },
     { version: '2.3.1', datum: '2026-12-30', nl: [
         'De knop voor de help ziet er nu uit zoals in de Informatiemanagement-app en staat helemaal rechtsboven.',
     ], en: [
