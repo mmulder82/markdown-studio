@@ -50,6 +50,7 @@ test('md-bestand vanaf de computer: openen en terug opslaan in hetzelfde bestand
   const page = await context.newPage();
   await page.goto(server.url);
   await page.waitForFunction(() => document.getElementById('markdown-editor').value === '# Van schijf');
+  await page.click('[data-view=markdown]');
   await page.fill('#markdown-editor', '# Aangepast');
   await page.click('#save-file');
   await page.waitForFunction(() => document.getElementById('unsaved').hidden);
@@ -66,6 +67,7 @@ test('werkt zonder internet', async () => {
   await context.setOffline(true);
   await page.reload();
   await page.click('#new-file');
-  assert.ok(await page.isVisible('#content h1'));
+  await page.keyboard.type('# Kop');
+  assert.equal(await page.textContent('#visual-editor h1'), 'Kop');
   await context.close();
 });

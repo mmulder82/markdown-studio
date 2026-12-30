@@ -15,14 +15,11 @@ const openFileBtn = document.getElementById('open-file');
 const newFileBtn = document.getElementById('new-file');
 const themeToggle = document.getElementById('theme-toggle');
 const recentList = document.getElementById('recent-list');
-const toolbar = document.getElementById('toolbar');
-const editorContainer = document.getElementById('editor-container');
+const visualPane = document.getElementById('visual-pane');
 const editorPane = document.getElementById('editor-pane');
 const previewPane = document.getElementById('preview-pane');
 const markdownEditor = document.getElementById('markdown-editor');
 const fileNameDisplay = document.getElementById('file-name');
-const viewToggle = document.getElementById('view-toggle');
-const viewModeText = document.getElementById('view-mode-text');
 const saveFileBtn = document.getElementById('save-file');
 const importWordBtn = document.getElementById('import-word');
 const wordInput = document.getElementById('word-input');
@@ -31,11 +28,12 @@ const toast = document.getElementById('toast');
 const includeImagesCheckbox = document.getElementById('include-images');
 const langToggle = document.getElementById('lang-toggle');
 const saveLabel = document.getElementById('save-label');
-const saveAsBtn = document.getElementById('save-as');
 const remoteBar = document.getElementById('remote-bar');
 
-// View modes: 'split', 'editor', 'preview'
-let viewMode = 'split';
+// Weergaven: 'visual' (opgemaakt), 'markdown' en 'split' (Markdown met voorbeeld ernaast)
+let viewMode = 'visual';
+let documentOpen = false;
+let visualText = ''; // de Markdown die de opgemaakte weergave laat zien
 
 // Configure marked.js for better rendering
 marked.setOptions({
@@ -77,7 +75,11 @@ function isRemoteUrl(href) {
 }
 marked.use({
     renderer: {
-        html(html) { return escapeHtml(typeof html === 'object' ? html.text : html); },
+        // Een regeleinde als <br> is veilig en komt in tabellen veel voor; andere HTML tonen we als tekst
+        html(html) {
+            const text = typeof html === 'object' ? html.text : html;
+            return EditorModel.BR.test(text.trim()) ? '<br>' : escapeHtml(text);
+        },
         link(href, title, text) {
             if (!isSafeUrl(href)) return text;
             const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
@@ -129,53 +131,79 @@ themeToggle.addEventListener('click', () => {
     applyTheme();
 });
 
-// View mode management
+// Wisselen van weergave. De Markdown in het tekstvak is altijd de bron.
 function setViewMode(mode) {
+    const before = viewMode;
+    const offset = !documentOpen ? 0 : before === 'visual' ? VisualEditor.markdownOffset() : markdownEditor.selectionStart;
     viewMode = mode;
-
-    editorPane.style.display = 'none';
-    previewPane.style.display = 'none';
-
-    if (mode === 'split') {
-        editorPane.style.display = 'flex';
-        previewPane.style.display = 'flex';
-    } else if (mode === 'editor') {
-        editorPane.style.display = 'flex';
-        editorPane.style.width = '100%';
-    } else if (mode === 'preview') {
-        previewPane.style.display = 'flex';
-        previewPane.style.width = '100%';
+    visualPane.hidden = mode !== 'visual';
+    editorPane.hidden = mode === 'visual';
+    previewPane.hidden = mode !== 'split';
+    if (documentOpen && mode !== before) {
+        if (mode === 'visual') {
+            if (markdownEditor.value !== visualText) {
+                VisualEditor.update(markdownEditor.value);
+                visualText = markdownEditor.value;
+            }
+            VisualEditor.goToOffset(offset);
+        } else {
+            if (mode === 'split') updatePreview();
+            if (before === 'visual') scrollEditorTo(offset);
+        }
+        focusEditor();
     }
-    updateViewModeText();
+    updateRemoteBar();
+    Ribbon.update();
 }
 
-// De knop toont de weergave waar je naartoe gaat
-function updateViewModeText() {
-    const next = { split: 'editor', editor: 'preview', preview: 'split' }[viewMode];
-    viewModeText.textContent = t(`toolbar.view.${next}`);
+function focusEditor() {
+    if (viewMode === 'visual') VisualEditor.focus(); else markdownEditor.focus();
 }
 
-viewToggle.addEventListener('click', () => {
-    if (viewMode === 'split') {
-        setViewMode('editor');
-    } else if (viewMode === 'editor') {
-        setViewMode('preview');
-    } else {
-        setViewMode('split');
-    }
+// Een tekstvak kan niet zelf naar een plek in de tekst; een onzichtbare kopie meet hoe hoog die staat
+function scrollEditorTo(offset) {
+    markdownEditor.setSelectionRange(offset, offset);
+    const copy = document.createElement('div');
+    const style = getComputedStyle(markdownEditor);
+    for (const name of ['font', 'letterSpacing', 'lineHeight', 'padding', 'tabSize']) copy.style[name] = style[name];
+    Object.assign(copy.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', width: `${markdownEditor.clientWidth}px` });
+    copy.textContent = markdownEditor.value.slice(0, offset);
+    document.body.append(copy);
+    markdownEditor.scrollTop = Math.max(0, copy.offsetHeight - markdownEditor.clientHeight / 3);
+    copy.remove();
+}
+
+function updateRemoteBar() {
+    remoteBar.hidden = !documentOpen || !(viewMode === 'visual' ? VisualEditor.hasRemoteImages() : viewMode === 'split' && content.querySelector('.remote-image'));
+}
+
+VisualEditor.mount(document.getElementById('visual-editor'), {
+    change(markdown) {
+        markdownEditor.value = markdown;
+        visualText = markdownEditor.value;
+        updateUnsaved();
+        updateRemoteBar();
+    },
+    update() { if (documentOpen) Ribbon.update(); },
+    editLink: () => Ribbon.openLink(true),
+    editImage: () => Ribbon.openImage(true),
+    imageFile: (file) => Ribbon.imageFile(file),
+    remoteAllowed: () => allowRemoteImages,
 });
 
 // Markdown rendering
 function updatePreview() {
     currentContent = markdownEditor.value;
     content.innerHTML = marked.parse(currentContent);
-    remoteBar.hidden = !content.querySelector('.remote-image');
+    updateRemoteBar();
     content.querySelectorAll('pre code').forEach((block) => hljs.highlightElement(block));
 }
 
 document.getElementById('remote-show').addEventListener('click', () => {
     allowRemoteImages = true; // alleen voor dit document
-    updatePreview();
+    VisualEditor.refresh();
+    if (viewMode === 'split') updatePreview();
+    updateRemoteBar();
 });
 
 // Niet-opgeslagen werk. savedContent is de tekst zoals die het laatst is geopend of opgeslagen;
@@ -184,7 +212,7 @@ let savedContent = '';
 const unsavedBadge = document.getElementById('unsaved');
 
 function hasUnsavedWork() {
-    return toolbar.style.display !== 'none' && markdownEditor.value !== savedContent;
+    return documentOpen && markdownEditor.value !== savedContent;
 }
 
 function updateUnsaved() {
@@ -226,12 +254,9 @@ window.addEventListener('beforeunload', (e) => {
     e.returnValue = '';
 });
 
-// Editor management
+// Een document tonen, met de cursor aan het begin
 function showEditor(markdown = '', fileName = t('file.untitled'), { saved = true } = {}) {
-    dropZone.style.display = 'none';
-    toolbar.style.display = 'flex';
-    editorContainer.style.display = 'flex';
-
+    documentOpen = true;
     allowRemoteImages = false;
     markdownEditor.value = markdown;
     currentContent = markdown;
@@ -240,21 +265,18 @@ function showEditor(markdown = '', fileName = t('file.untitled'), { saved = true
     fileNameDisplay.textContent = fileName;
     document.title = `${fileName} – ${t('app.name')}`;
 
-    setViewMode('split');
-    updatePreview();
+    visualText = markdownEditor.value;
+    VisualEditor.load(visualText);
+    Ribbon.documentChanged();
+    Ribbon.openTab('start');
+    setViewMode('visual');
+    content.textContent = '';
 
-    // Focus editor, met de cursor (en scrollpositie) aan het begin van het document
     markdownEditor.setSelectionRange(0, 0);
-    markdownEditor.focus();
     markdownEditor.scrollTop = 0;
+    visualPane.scrollTop = 0;
     previewPane.scrollTop = 0;
-}
-
-function hideEditor() {
-    toolbar.style.display = 'none';
-    editorContainer.style.display = 'none';
-    dropZone.style.display = 'flex';
-    document.title = t('app.name');
+    focusEditor();
 }
 
 // Recent geopend. De browser bewaart een verwijzing naar het bestand (geen inhoud), zodat het met één klik
@@ -608,7 +630,7 @@ newFileBtn.addEventListener('click', async () => {
     currentFileHandle = null;
     currentFileModified = null;
 
-    showEditor(t('newDoc'), t('file.untitled'));
+    showEditor('', t('file.untitled'));
 });
 
 openFileBtn.addEventListener('click', () => {
@@ -627,30 +649,11 @@ saveFileBtn.addEventListener('click', () => {
     saveFile();
 });
 
-// Menu "Opslaan als…": Markdown, Word of afdrukken
-const saveMenu = document.getElementById('save-menu');
-function toggleSaveMenu(open) {
-    saveMenu.hidden = !open;
-    saveAsBtn.setAttribute('aria-expanded', String(open));
-    if (open) saveMenu.querySelector('button').focus();
-}
-saveAsBtn.addEventListener('click', () => toggleSaveMenu(saveMenu.hidden));
-document.addEventListener('pointerdown', (e) => {
-    if (!saveMenu.hidden && !e.target.closest('.menu-wrap')) toggleSaveMenu(false);
-});
-saveMenu.addEventListener('keydown', (e) => {
-    const items = [...saveMenu.querySelectorAll('button')];
-    const i = items.indexOf(document.activeElement);
-    if (e.key === 'ArrowDown') items[(i + 1) % items.length].focus();
-    else if (e.key === 'ArrowUp') items[(i + items.length - 1) % items.length].focus();
-    else if (e.key === 'Escape') { toggleSaveMenu(false); saveAsBtn.focus(); }
-    else if (e.key === 'Tab') { toggleSaveMenu(false); return; }
-    else return;
-    e.preventDefault();
-});
-document.getElementById('save-as-md').addEventListener('click', () => { toggleSaveMenu(false); saveFileAs(); });
-document.getElementById('save-as-word').addEventListener('click', () => { toggleSaveMenu(false); exportWord(); });
-document.getElementById('save-as-print').addEventListener('click', () => { toggleSaveMenu(false); window.print(); });
+// Opslaan als…: Markdown, Word of afdrukken
+const backToDocument = () => { Ribbon.openTab('start'); focusEditor(); };
+document.getElementById('save-as-md').addEventListener('click', async () => { if (await saveFileAs()) backToDocument(); });
+document.getElementById('save-as-word').addEventListener('click', async () => { if (await exportWord()) backToDocument(); });
+document.getElementById('save-as-print').addEventListener('click', () => { backToDocument(); window.print(); });
 
 // Bij het afdrukken krijgt een PDF de naam van het document, zonder de naam van de app
 const baseName = () => currentFileName.replace(/\.(md|markdown)$/i, '');
@@ -658,7 +661,7 @@ let titleBeforePrint = '';
 window.addEventListener('beforeprint', () => {
     updatePreview();
     titleBeforePrint = document.title;
-    if (toolbar.style.display !== 'none') document.title = baseName();
+    if (documentOpen) document.title = baseName();
 });
 window.addEventListener('afterprint', () => { document.title = titleBeforePrint; });
 
@@ -680,10 +683,12 @@ async function exportWord() {
             download(blob, name);
             showToast(t('save.downloaded', { name }), { duration: 5000 });
         }
+        return true;
     } catch (err) {
-        if (err.name === 'AbortError') return;
+        if (err.name === 'AbortError') return false;
         console.error(err);
         showToast(t('saveAs.wordFailed'), { error: true, duration: 7000 });
+        return false;
     }
 }
 
@@ -760,15 +765,20 @@ langToggle.addEventListener('click', () => {
 
 document.addEventListener('languagechange', () => {
     renderRecentFiles();
-    updateViewModeText();
-    document.title = toolbar.style.display === 'none' ? t('app.name') : `${currentFileName} – ${t('app.name')}`;
+    fileNameDisplay.textContent = documentOpen ? currentFileName : t('app.name');
+    document.title = documentOpen ? `${currentFileName} – ${t('app.name')}` : t('app.name');
+    if (documentOpen) VisualEditor.refresh();
+    Ribbon.shortcuts();
+    Ribbon.update();
 });
 
 // Live preview (bij grote documenten, bijv. met ingebedde afbeeldingen, iets vertraagd)
 let previewTimer = null;
 markdownEditor.addEventListener('input', () => {
     updateUnsaved();
+    Ribbon.update();
     clearTimeout(previewTimer);
+    if (viewMode !== 'split') return;
     if (markdownEditor.value.length > 200000) {
         previewTimer = setTimeout(updatePreview, 300);
     } else {
@@ -782,7 +792,7 @@ document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         if (document.querySelector('dialog[open]')) return;
-        if (toolbar.style.display !== 'none') {
+        if (documentOpen) {
             if (e.shiftKey) { saveFileAs(); return; }
             // Vanuit de Informatiemanagement-tool geopend: Cmd/Ctrl+S schrijft terug naar de tool
             if (linkSession && returnBackBtn.style.display !== 'none' && !returnBackBtn.disabled) returnBackBtn.click();
@@ -790,13 +800,23 @@ document.addEventListener('keydown', (e) => {
         }
     }
 
-    // Cmd/Ctrl + E to toggle view
+    // Cmd/Ctrl + E wisselt tussen opgemaakt en Markdown
     if ((e.metaKey || e.ctrlKey) && e.key === 'e') {
         e.preventDefault();
-        if (toolbar.style.display !== 'none') {
-            viewToggle.click();
+        if (documentOpen && !document.querySelector('dialog[open]')) {
+            if (Ribbon.tab === 'file') Ribbon.openTab('start');
+            setViewMode(viewMode === 'visual' ? 'markdown' : 'visual');
         }
     }
+
+    // Vet, cursief en koppeling in de Markdown-weergave (de opgemaakte weergave regelt dit zelf)
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.target === markdownEditor) {
+        const cmd = { b: 'bold', i: 'italic', k: 'link' }[e.key.toLowerCase()];
+        if (cmd) { e.preventDefault(); document.querySelector(`[data-cmd="${cmd}"]`).click(); }
+    }
+
+    // Esc sluit het menu Bestand
+    if (e.key === 'Escape' && documentOpen && Ribbon.tab === 'file' && !document.querySelector('dialog[open]')) backToDocument();
 });
 
 // Drag and drop functionality
@@ -812,11 +832,13 @@ dropZone.addEventListener('dragleave', (e) => {
 
 // Slepen: de verwijzing naar het bestand moet meteen worden opgevraagd, daarna kan het niet meer
 async function handleDrop(e) {
-    e.preventDefault();
     dropZone.classList.remove('drag-over');
+    if (e.defaultPrevented) return; // tekst of een afbeelding binnen de editor verplaatst
+    e.preventDefault();
     const item = Array.from(e.dataTransfer.items || []).find((i) => i.kind === 'file');
     const file = item ? item.getAsFile() : e.dataTransfer.files[0];
     if (!file) return;
+    if (documentOpen && Ribbon.tab !== 'file' && /^image\/(png|jpeg|gif|webp)$/.test(file.type)) { Ribbon.imageFile(file); return; }
     let handle = null;
     if (item && supportsFileSystemAccess && typeof item.getAsFileSystemHandle === 'function') {
         try { handle = await item.getAsFileSystemHandle(); } catch (err) { /* dan opslaan als nieuw bestand */ }
@@ -915,8 +937,10 @@ returnBackBtn.addEventListener('click', () => {
 I18n.applyTranslations();
 document.title = t('app.name');
 applyTheme();
+Ribbon.shortcuts();
+Ribbon.documentChanged();
+Ribbon.openTab('file');
 loadRecentFiles();
-updateViewModeText();
 initTrackerLink();
 
 /* ---- Als losse app ----

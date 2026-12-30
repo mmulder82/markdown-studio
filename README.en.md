@@ -2,7 +2,7 @@
 
 [Nederlands](README.md) · **English**
 
-Read and write Markdown with a live preview, and convert Word documents and PDFs to Markdown so AI can read and interpret them quickly. Everything runs in your own browser: nothing is uploaded.
+Write as in Word and save as Markdown, and convert Word documents and PDFs to Markdown so AI can read and interpret them quickly. Everything runs in your own browser: nothing is uploaded.
 
 ## Features
 
@@ -11,8 +11,8 @@ Read and write Markdown with a live preview, and convert Word documents and PDFs
 - 🖼️ **Include images** (optional): keep the images from Word in the `.md` file
 - 📋 **Copy for AI**: copy the Markdown in one click to paste into an AI chat
 - 🕶️ **Anonymise**: find names, email addresses, phone numbers, citizen service numbers (BSN), bank accounts and addresses, and replace them before you share the text
-- ✍️ **Live editor**: write Markdown and see the result instantly
-- 👁️ **Views**: split, editor only or preview only
+- ✍️ **Write as in Word**: a ribbon with tabs, and text that is formatted as you type. What you save is always Markdown
+- 👁️ **Views**: formatted, Markdown, or Markdown with the preview next to it
 - 🌓 **Dark mode** and 🇳🇱/🇬🇧 **Dutch and English**
 - 💻 **Syntax highlighting** for code blocks
 - 📚 **Recently opened** and 🎯 **drag and drop**
@@ -89,10 +89,19 @@ When this page is served from the same web address as the [Informatiemanagement 
 
 ### Writing and editing
 
-- **New file**: start with an example document.
+- **Formatted** is the default view. The ribbon has the tabs **File**, **Home**, **Insert** and **View**, plus **Table** when you are inside a table.
+- Switch with **Formatted / Markdown** at the top right (or Cmd/Ctrl+E). You stay at the same place in the text. **View** also offers **Side by side**. The ribbon buttons work in the Markdown view too.
+- The ribbon only has formatting that Markdown knows. That is why underlining, colours, fonts and text alignment are not included.
+- A change only affects the block (paragraph, list or table) you type in. The rest of the file stays the same, character for character.
+- You can type Markdown in the formatted view as well: `## ` becomes a heading, `- ` a bulleted list, `[ ] ` in a list a task and `**bold**` becomes bold.
+- Pasting from Word or a website keeps headings, lists, tables and links. Pasted Markdown is formatted straight away.
+- An image from your computer is stored inside the `.md` file. Large photos are scaled down.
+- HTML and comments in a file are shown as code. Change those in the Markdown view.
+- To open a link, hold Cmd/Ctrl and click.
+- **New file**: start with an empty document.
 - **Open MD file**, or drop a `.md` file into the window.
 - **Save** (Cmd/Ctrl+S) writes back to the opened file, also when you dropped it in the window. For a new file you first choose a folder and name. This works in Chrome and Edge; Safari and Firefox download the file.
-- **Save as…** offers three choices:
+- **File → Save as…** offers three choices:
   - **Markdown file** (Cmd/Ctrl+Shift+S): a new `.md` file, in which you keep working.
   - **Word document**: a copy as `.docx`, with real heading styles, lists, tables and footnotes. Images embedded in the document are included; for images on the internet only the description is added.
   - **Print or PDF**: just the document, black on white. Choose *Save as PDF* in the print dialog to get a PDF.
@@ -107,11 +116,16 @@ When this page is served from the same web address as the [Informatiemanagement 
 | --- | --- |
 | Cmd/Ctrl + S | Save |
 | Cmd/Ctrl + Shift + S | Save as a new file |
-| Cmd/Ctrl + E | Toggle view (split → editor → preview) |
+| Cmd/Ctrl + E | Switch between formatted and Markdown |
+| Cmd/Ctrl + B, I | Bold, italic |
+| Cmd/Ctrl + K | Link |
+| Cmd/Ctrl + Alt + 1 to 4, 0 | Heading 1 to 4, normal text |
+| Cmd/Ctrl + Shift + 7, 8 | Numbered list, bulleted list |
+| Tab, Shift + Tab | Indent in a list, or go to the next cell in a table |
 
 ### Language
 
-The app automatically picks your browser's language (Dutch or English). Use the **EN**/**NL** button next to the title to switch. Your choice is remembered, as is the image option. Dark mode follows your computer until you choose otherwise.
+The app automatically picks your browser's language (Dutch or English). Use the **EN**/**NL** button at the top right to switch. Your choice is remembered, as is the image option. Dark mode follows your computer until you choose otherwise.
 
 ## Publishing on GitHub Pages
 
@@ -135,7 +149,8 @@ After installing in Edge or Chrome you can right-click a `.md`, `.docx` or `.pdf
 
 - Plain HTML, CSS and JavaScript, no build step or installation
 - All libraries are bundled in the `lib` folder (versions and checks in `lib/VERSIES.md`), just like the PDF tool
-- [Marked](https://marked.js.org/) for rendering Markdown
+- [ProseMirror](https://prosemirror.net/) for the formatted view
+- [Marked](https://marked.js.org/) for reading Markdown
 - [Highlight.js](https://highlightjs.org/) for syntax highlighting
 - [Mammoth.js](https://github.com/mwilliamson/mammoth.js) and [Turndown](https://github.com/mixmark-io/turndown) for Word → Markdown (only loaded when you import a Word file)
 - Mozilla's [pdf.js](https://mozilla.github.io/pdf.js/) (Apache License 2.0) for PDF → Markdown (only loaded when you import a PDF)
@@ -143,7 +158,10 @@ After installing in Edge or Chrome you can right-click a `.md`, `.docx` or `.pdf
 | File | Contents |
 | --- | --- |
 | `index.html` | The page |
-| `app.js` | Editor, preview, files, copy, save |
+| `app.js` | Views, files, copy, save |
+| `ribbon.js` | The ribbon and the dialogs for links, images and tables |
+| `editor.js` | The formatted view |
+| `editor-model.js` | Reading and writing Markdown for the formatted view |
 | `word-import.js` | Word → Markdown, including clean-up for AI |
 | `word-export.js` | Markdown → Word (`.docx`) |
 | `pdf-import.js` | PDF → Markdown: tagged PDFs via their tags, others via the layout |

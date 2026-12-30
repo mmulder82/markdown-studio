@@ -86,6 +86,7 @@
                     case 'del': out.push(...await inline(tok.tokens, { ...style, strike: true })); break;
                     case 'codespan': out.push(run(tok.text, { font: MONO, size: 20 })); break; // text is hier al HTML-tekst
                     case 'br': out.push(new D.TextRun({ break: 1 })); break;
+                    case 'html': out.push(/^<br\s*\/?>$/i.test(tok.raw) ? new D.TextRun({ break: 1 }) : run(tok.raw)); break;
                     case 'link': {
                         const children = await inline(tok.tokens, { ...style, style: 'Hyperlink' });
                         let url = null;
