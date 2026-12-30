@@ -4,6 +4,8 @@
 const CACHE = 'markdown-studio-app';
 const BESTANDEN = [
   './',
+  'accessibility-ui.js',
+  'accessibility.js',
   'anonymize-ui.js',
   'anonymize.js',
   'app.js',
