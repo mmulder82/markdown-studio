@@ -77,7 +77,12 @@ function isRemoteUrl(href) {
 }
 marked.use({
     renderer: {
-        html(html) { return escapeHtml(typeof html === 'object' ? html.text : html); },
+        // HTML blijft zichtbaar als tekst, op twee dingen na: <br> is een nieuwe regel (zo staan
+        // regeleinden in een tabelcel) en een opmerking (<!-- … -->) hoort niet in beeld.
+        html(html) {
+            const text = (typeof html === 'object' ? html.text : html).replace(/<!--[\s\S]*?-->/g, '');
+            return escapeHtml(text).replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+        },
         link(href, title, text) {
             if (!isSafeUrl(href)) return text;
             const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
