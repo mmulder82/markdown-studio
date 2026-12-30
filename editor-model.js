@@ -386,7 +386,9 @@
                 else {
                     const m = /\s*$/.exec(text)[0];
                     held = m; // zie boven
-                    out += escapeText(text.slice(0, text.length - m.length), level, urls, auto).replace(/[()]/g, (c) => (level > 1 && active.some((a) => a.mark.type === M.link) ? `\\${c}` : c));
+                    out += escapeText(text.slice(0, text.length - m.length), level, urls, auto).replace(/[()]/g, (c) => (level > 1 && active.some((a) => a.mark.type === M.link) ? `\\${c}` : c))
+                        // marked haalt in de tekst van een koppeling de \ voor [ weg en leest dan alsnog een voetnoot
+                        .replace(/\\\[\^/g, (x) => (active.some((a) => a.mark.type === M.link) ? '\\[&#94;' : x));
                 }
             }
             out += held;

@@ -122,6 +122,38 @@ test('koppeling: terugzetten telt als opgeslagen', async () => {
     await dicht;
 });
 
+test('koppeling zonder window.opener, zoals in de geïnstalleerde app', async () => {
+    const id = 'a'.repeat(32);
+    await page.evaluate((kenmerk) => {
+        const naam = 'im-koppeling-' + kenmerk;
+        const kanaal = new BroadcastChannel(naam);
+        navigator.locks.request(naam, () => new Promise((los) => { window.laatLos = los; }));
+        window.uitkomst = new Promise((klaar) => {
+            kanaal.onmessage = ({ data }) => {
+                if (data.type === 'mdstudio:klaar') {
+                    kanaal.postMessage({ type: 'im:open', versie: 1, sessie: 's', modus: 'bewerk', bestanden: [{ naam: 'n.md', bytes: new TextEncoder().encode('tekst').buffer }] });
+                } else if (data.type === 'mdstudio:resultaat') {
+                    klaar(new TextDecoder().decode(data.bytes));
+                    kanaal.postMessage({ type: 'im:ontvangen', versie: 1, sessie: 's', ok: true, vervangen: true });
+                }
+            };
+        });
+    }, id);
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.evaluate((k) => { window.open('./#koppeling=' + k, '_blank', 'noopener'); }, id)]);
+    await tab.waitForFunction(() => typeof markdownEditor !== 'undefined' && markdownEditor.value === 'tekst');
+    assert.equal(await tab.evaluate(() => window.opener), null);
+    // Is de Informatiemanagement-app dicht, dan gaat er niets weg en blijft het document staan
+    await page.evaluate(() => window.laatLos());
+    await tab.click('#return-back');
+    await tab.waitForFunction(() => /reageert niet/.test(document.getElementById('toast').textContent));
+    assert.equal(await tab.isEnabled('#return-back'), true);
+    await page.evaluate((k) => { navigator.locks.request('im-koppeling-' + k, () => new Promise(() => {})); }, id);
+    const dicht = tab.waitForEvent('close');
+    await tab.click('#return-back');
+    assert.equal(await page.evaluate(() => window.uitkomst), 'tekst');
+    await dicht;
+});
+
 // Een echt schrijfbaar bestand, in de opslag van de browser
 const diskFile = (name, text) => page.evaluateHandle(async ([n, x]) => {
     const h = await (await navigator.storage.getDirectory()).getFileHandle(n, { create: true });

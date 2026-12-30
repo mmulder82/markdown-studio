@@ -119,7 +119,7 @@ De app slaat niet vanzelf op. Achter de bestandsnaam staat **Niet opgeslagen** z
 - **Word of PDF**: klik in de Informatiemanagement-app achter de bijlage op **Naar Markdown**. Klik hier daarna op **Terugzetten**. De Markdown komt als nieuwe bijlage terug.
 - **Markdown**: open je een Markdown-bijlage, dan schrijft **Opslaan en terug** je wijzigingen naar hetzelfde bestand.
 
-Laat het tabblad van de Informatiemanagement-app wel open.` },
+Heb je Markdown Studio als losse app geïnstalleerd, dan opent de bijlage in die app. Laat de Informatiemanagement-app wel open.` },
             { id: 'installeren', groep: 'Handig om te weten', titel: 'Installeren als losse app', tekst: `
 - **Edge of Chrome**: klik op het installatie-icoon in de adresbalk. De app krijgt een eigen venster en icoon.
 - **Safari**: kies **Archief** en dan **Voeg toe aan Dock**.
@@ -129,6 +129,7 @@ Daarna open je in Edge en Chrome bestanden met de rechtermuisknop: **Open met** 
 | Wat je ziet | Wat je kunt doen |
 | Een PDF geeft geen tekst | Het is waarschijnlijk een scan. Laat eerst de tekst herkennen in PDF & Beeld Studio. |
 | Een document wil niet open | Haal het wachtwoord eraf. Sla een .doc-bestand in Word op als .docx. |
+| Een bijlage opent in een tabblad, niet in de geïnstalleerde app | Ga in Edge naar **edge://apps**, kies **Details** bij Markdown Studio en zet het openen van links in de app aan. |
 | **Opslaan** maakt een download | Je browser kan het bestand niet bijwerken. Gebruik Edge of Chrome. |
 | Het bestand is intussen gewijzigd | Iemand anders heeft het aangepast. Sla je werk op als nieuw bestand en vergelijk ze. |
 | Een deel van de tekst ziet eruit als code | Dat is HTML. Wijzig het in de weergave **Markdown**. |` },
@@ -253,7 +254,7 @@ The app does not save automatically. **Not saved** is shown after the file name 
 - **Word or PDF**: in the Informatiemanagement app, click **Naar Markdown** next to the attachment. Then click **Send back** here. The Markdown is returned as a new attachment.
 - **Markdown**: when you open a Markdown attachment, **Save and return** writes your changes to the same file.
 
-Keep the tab with the Informatiemanagement app open.` },
+If you installed Markdown Studio as an app, the attachment opens in that app. Keep the Informatiemanagement app open.` },
             { id: 'installeren', groep: 'Good to know', titel: 'Install as an app', tekst: `
 - **Edge or Chrome**: click the install icon in the address bar. The app gets its own window and icon.
 - **Safari**: choose **File** and then **Add to Dock**.
@@ -263,6 +264,7 @@ In Edge and Chrome you can then open files with the right mouse button: **Open w
 | What you see | What you can do |
 | A PDF gives no text | It is probably a scan. Have the text recognised in PDF & Beeld Studio first. |
 | A document does not open | Remove the password. Save a .doc file as .docx in Word. |
+| An attachment opens in a tab, not in the installed app | In Edge, go to **edge://apps**, choose **Details** for Markdown Studio and turn on link handling. |
 | **Save** creates a download | Your browser cannot update the file. Use Edge or Chrome. |
 | The file has changed in the meantime | Someone else has edited it. Save your work as a new file and compare the two. |
 | Part of the text looks like code | That is HTML. Change it in the **Markdown** view. |` },
